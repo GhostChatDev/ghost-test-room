@@ -182,4 +182,4 @@ func _draw() -> void:
 		draw_rect(hit_rect(Tune.n("enemy_reach_px"), Tune.n("enemy_attack_height_px")), Color(1, 0.5, 0.3, 0.6))
 	if state == "sword":
 		var active := age > Tune.frames("combo_startup_frames", strike) and age <= Tune.frames("combo_startup_frames", strike) + Tune.frames("combo_active_frames", strike)
-		draw_rect(hit_rect(Tune.n("sword_reach_px"), Tune.n("sword_height_px")), Color(0.8, 1, 1, 0.7 if active else 0.12), active, 2)
+		draw_rect(hit_rect(Tune.n("sword_reach_px"), Tune.n("sword_height_px")), Color(0.8, 1, 1, 0.7 if active else 0.12), active, -1.0 if active else 2.0)

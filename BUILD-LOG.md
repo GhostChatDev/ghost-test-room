@@ -5,12 +5,15 @@ One numbered step per session and draft pull request, following 07-BUILD-PLAN.
 Merge/review each step before starting the next in a new session.
 Keep implementation PRs under about 400 code lines; split into lettered parts
 before coding when needed. Docs and tests do not count toward that code limit.
-This task implements step 0 only, as stated in the approved planning reply.
+Step 0 recorded the brief. The continued implementation in this draft PR now
+contains the small graybox prototype and its verification; it was not split into
+the separate implementation PRs originally proposed below.
 
 ## Log
 | Step | Date | What | Next |
 |---|---|---|---|
 | 0 | 2026-12-16 | Recorded the requested room, hero, combo, enemy, one tuning source, controls, graybox boundaries and acceptance checks; no game code or media. | Step 1: project skeleton, mapped inputs, room and smoke/export setup. |
+| Prototype | 2026-12-16 | Added the room, mapped inputs, movement, combo, enemy and room flow; 45 behavior checks passed, SMOKE passed for 300 frames, Web/Linux exports succeeded, and scripted play ran 600 frames with 0 errors and 0 warnings. | Owner reviews feel and tests real controller/browser/phone input before any final art or audio. |
 
 ## Ordered prototype plan
 1. **Skeleton/input:** Godot 4 Compatibility project, main scene, 60 Hz physics,
@@ -63,5 +66,23 @@ references here are planning/history, not fallback values read by scripts.
 Repository inspection found only LICENSE before these documents were added.
 There is no Godot project, runnable game or existing check suite at this stage.
 Nothing was verified here by running the game, tests, smoke, exports or playtest.
-No controller, phone, browser gameplay, visuals or audio has been checked.
-The step-0 deliverables are documents only; later acceptance checks are pending.
+No controller, phone, browser gameplay, visuals or audio was checked at step 0.
+The step-0 deliverables were documents only.
+
+## Prototype verification (2026-12-16)
+- Godot 4.7.2: import succeeded; FEEL: PASS (45 checks, 0 failures).
+- Actual jump measured 96.075 px with 0.350 s apex; grace accepted around 0.09 s;
+  buffered jump fired on landing. Dash checked at 576 px/s.
+- Each sword strike checked for startup, one damage event, knockback and three
+  freeze frames. Enemy patrol/chase/warning/attack/recovery/death were exercised.
+- SMOKE: PASS (300 frames, 0 errors, res://main.tscn).
+- Web and Linux release exports succeeded. Web uses Compatibility rendering.
+- Tool playtest: 10 seconds / 600 frames, 0 errors, 0 warnings, 33 nodes throughout.
+  Scripted input landed all three combo strikes across the run and reduced enemy
+  HP from 9 to 2. An earlier run exercised hero death. Behavior tests prove enemy death.
+- Browser pictures from the tool showed the floor, platforms, walls, fighters and
+  readable HUD; this is not proof of hardware-controller or touch input.
+- Limits: original geometric graybox shapes only; no finished art, audio, real
+  phone/controller testing, or manual browser-input test. No paid media made.
+- Final export binaries were generated locally; they are not stored in Git.
+- Next: owner play/review and device checks; no extra content in this task.
