@@ -8,6 +8,7 @@ var freeze := 0
 var hud: Label
 var menu: Button
 var clock := 0
+var consume_menu_input := false
 var solids: Array[Rect2] = [Rect2(0, 520, 960, 32), Rect2(0, 72, 24, 448), Rect2(936, 72, 24, 448), Rect2(220, 432, 180, 18), Rect2(510, 344, 180, 18)]
 
 func _ready() -> void:
@@ -74,6 +75,7 @@ func activate() -> void:
 		get_tree().reload_current_scene()
 		return
 	mode = "play"
+	consume_menu_input = true
 	menu.hide()
 	print("ROOM: play")
 
@@ -96,6 +98,11 @@ func _physics_process(dt: float) -> void:
 		activate()
 	hud.text = "SPARRING ROOM   ·   Hero %d/%d   Enemy %d/%d\n%s   ·   Combo %d   ·   Enemy: %s" % [hero.hp, Tune.n("hero_hp"), enemy.hp, Tune.n("enemy_hp"), mode.to_upper(), hero.strike + 1, enemy.state]
 	if mode != "play":
+		return
+	# Wait for release: a menu confirmation must never become a gameplay tap.
+	if consume_menu_input:
+		if not Input.is_action_pressed("start") and not Input.is_action_pressed("jump") and not Input.is_action_pressed("pause"):
+			consume_menu_input = false
 		return
 	if freeze > 0:
 		freeze -= 1

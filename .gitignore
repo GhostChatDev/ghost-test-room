@@ -4,4 +4,7 @@ build/
 export_credentials.cfg
 *.keystore
 *.jks
+*.p12
+*.p8
+*.mobileprovision
 ghost-scratch/
