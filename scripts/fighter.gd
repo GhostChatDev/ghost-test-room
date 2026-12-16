@@ -26,7 +26,7 @@ func _ready() -> void:
 	collision_mask = 1
 	var shape := CollisionShape2D.new()
 	var box := RectangleShape2D.new()
-	box.size = Vector2(28, 44)
+	box.size = body_size()
 	shape.shape = box
 	add_child(shape)
 
@@ -93,7 +93,7 @@ func hero_step(dt: float) -> void:
 			return
 		var ramp := Tune.n("accel_s") if direction != 0 else Tune.n("brake_s")
 		velocity.x = move_toward(velocity.x, direction * run_speed(), run_speed() / ramp * dt)
-		if buffer > 0 and grace > 0:
+		if (buffer > 0 or Input.is_action_just_pressed("jump")) and (grace > 0 or is_on_floor()):
 			velocity.y = -Tune.jump_speed() - Tune.gravity() * dt / 2.0
 			grace = 0
 			buffer = 0
@@ -137,6 +137,9 @@ func run_speed() -> float:
 func total_frames() -> int:
 	return Tune.frames("combo_startup_frames", strike) + Tune.frames("combo_active_frames", strike) + Tune.frames("combo_recovery_frames", strike)
 
+func body_size() -> Vector2:
+	return Vector2(Tune.n("body_width_px"), Tune.n("body_height_px"))
+
 func hit_rect(reach: float, height: float) -> Rect2:
 	return Rect2(Vector2(0 if facing > 0 else -reach, -height / 2), Vector2(reach, height))
 
@@ -145,7 +148,8 @@ func try_hit(reach: float, height: float) -> void:
 		return
 	var blade := hit_rect(reach, height)
 	blade.position += position
-	if blade.intersects(Rect2(target.position - Vector2(14, 22), Vector2(28, 44))):
+	var size: Vector2 = target.body_size()
+	if blade.intersects(Rect2(target.position - size / 2.0, size)):
 		struck = true
 		if target.receive_hit(facing, int(Tune.n("enemy_damage" if enemy else "hero_damage"))):
 			landed_hit.emit()
@@ -173,7 +177,7 @@ func _draw() -> void:
 	if enemy:
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -24), Vector2(17, 0), Vector2(12, 22), Vector2(-12, 22), Vector2(-17, 0)]), color)
 	else:
-		draw_rect(Rect2(-14, -22, 28, 44), color)
+		draw_rect(Rect2(-body_size() / 2.0, body_size()), color)
 	draw_rect(Rect2(facing * 7 - 3, -13, 6, 6), Color("152337"))
 	if state == "warning":
 		draw_line(Vector2(-18, -36), Vector2(18, -36), color, 4)

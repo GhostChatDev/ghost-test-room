@@ -1,6 +1,8 @@
 {
   "physics_hz": 60,
   "tile_px": 32.0,
+  "body_width_px": 28.0,
+  "body_height_px": 44.0,
   "run_tiles_per_s": 8.0,
   "accel_s": 0.10,
   "brake_s": 0.10,
