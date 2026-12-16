@@ -26,6 +26,25 @@ jobs:
       - name: Build the site
         run: |
           OUT=.
+          # A Godot project: the site is the Godot web export, built here first.
+          if [ -f project.godot ]; then
+            TAG=4.7.2-stable
+            VER=4.7.2.stable
+            mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/tpl" "$HOME/.local/share/godot/export_templates"
+            curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${TAG}/Godot_v${TAG}_linux.x86_64.zip"
+            unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+            chmod +x "$RUNNER_TEMP/godot/Godot_v${TAG}_linux.x86_64"
+            curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "https://github.com/godotengine/godot/releases/download/${TAG}/Godot_v${TAG}_export_templates.tpz"
+            unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/tpl"
+            # The folder name is the release version with a dot, not the tag with a dash.
+            rm -rf "$HOME/.local/share/godot/export_templates/${VER}"
+            mv "$RUNNER_TEMP/tpl/templates" "$HOME/.local/share/godot/export_templates/${VER}"
+            test -f "$HOME/.local/share/godot/export_templates/${VER}/web_nothreads_release.zip"
+            "$RUNNER_TEMP/godot/Godot_v${TAG}_linux.x86_64" --headless --import
+            mkdir -p build/web
+            "$RUNNER_TEMP/godot/Godot_v${TAG}_linux.x86_64" --headless --export-release Web build/web/index.html
+            OUT=build/web
+          fi
           if [ -f package.json ]; then
             if [ -f package-lock.json ]; then npm ci; else npm install; fi
             REPO_NAME="${GITHUB_REPOSITORY#*/}"
