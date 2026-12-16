@@ -8,7 +8,7 @@ var freeze := 0
 var hud: Label
 var menu: Button
 var clock := 0
-var solids: Array[Rect2] = [Rect2(0, 520, 960, 32), Rect2(0, 72, 24, 448), Rect2(936, 72, 24, 448), Rect2(220, 432, 180, 18), Rect2(510, 330, 180, 18)]
+var solids: Array[Rect2] = [Rect2(0, 520, 960, 32), Rect2(0, 72, 24, 448), Rect2(936, 72, 24, 448), Rect2(220, 432, 180, 18), Rect2(510, 344, 180, 18)]
 
 func _ready() -> void:
 	for rect: Rect2 in solids:

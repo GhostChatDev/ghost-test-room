@@ -1,123 +1,199 @@
-# tests/feel_test.gd: plays the feel pieces at a fixed 60 steps a second and checks every number is wired. Prints one line
-# per check, then FEEL: PASS (n checks) or FEEL: FAIL (n of m failed); exit code 0 or 1. No window, no scene, no input.
-# Run: godot --headless --path . -s res://tests/feel_test.gd
 extends SceneTree
 
-const N := preload("res://feel/feel_numbers.gd")
-const Jump := preload("res://feel/jump_feel.gd")
-const Hit := preload("res://feel/hit_feel.gd")
 const DT := 1.0 / 60.0
-
-var _failed := 0
-var _count := 0
-
-
-func _check(ok: bool, what: String) -> void:
-	_count += 1
-	if not ok:
-		_failed += 1
-	print("%s %s" % ["PASS" if ok else "FAIL", what])
-
-
-# Stand on the floor, walk off at t = 0, press jump after `late` seconds. Did it jump?
-func _late_jump(late: float) -> bool:
-	var j = Jump.new()
-	for i in 10:
-		j.step(DT, true, false, false)
-	var t := 0.0
-	for i in 60:
-		t += DT
-		j.step(DT, false, t >= late and t - DT < late, true)
-		if j.jumped:
-			return true
-	return false
-
-
-# Fall, press jump `early` seconds before landing. Did it jump on landing?
-func _early_jump(early: float) -> bool:
-	var j = Jump.new()
-	var land := 30
-	for i in land + 2:
-		var t := (land - i) * DT
-		var press := t <= early and t + DT > early
-		j.step(DT, i >= land, press, press)
-		if i >= land and j.jumped:
-			return true
-	return false
-
-
-# A jump held for `hold` steps: [height in px, seconds to the top].
-func _jump(hold: int) -> Array:
-	var j = Jump.new()
-	j.step(DT, true, true, true)
-	var y := 0.0
-	var top := 0.0
-	var at := 0.0
-	for i in range(1, 200):
-		y += j.step(DT, false, false, i < hold) * DT
-		if -y > top:
-			top = -y
-			at = i * DT
-	return [top, at]
-
+var room: Node
+var hero: CharacterBody2D
+var foe: CharacterBody2D
+var failures := 0
+var checks := 0
 
 func _initialize() -> void:
-	var numbers: GDScript = load("res://feel/feel_numbers.gd")
-	var c: Dictionary = numbers.get_script_constant_map()
-	var text := FileAccess.get_file_as_string("res://FEEL.json")
-	var feel = JSON.parse_string(text) if text != "" else null
-	_check(feel is Dictionary and feel.get("numbers") is Dictionary, "FEEL.json is there and has numbers")
-	if feel is Dictionary and feel.get("numbers") is Dictionary:
-		for name in feel["numbers"]:
-			var want = feel["numbers"][name].get("value")
-			var have = c.get(name)
-			var same := false
-			if have is Vector2 and want is Array and want.size() == 2:
-				same = is_equal_approx(have.x, want[0]) and is_equal_approx(have.y, want[1])
-			elif (have is float or have is int) and (want is float or want is int):
-				same = is_equal_approx(float(have), float(want))
-			_check(same, "%s in FEEL.json (%s) is the constant in feel_numbers.gd (%s)" % [name, str(want), str(have)])
-	_check(_late_jump(0.08), "a jump pressed 0.08 s after leaving a ledge still jumps (coyote %.2f s)" % N.COYOTE_SEC)
-	_check(not _late_jump(N.COYOTE_SEC + 0.05), "a jump pressed %.2f s after leaving a ledge does not" % (N.COYOTE_SEC + 0.05))
-	_check(_early_jump(0.08), "a jump pressed 0.08 s before landing jumps on landing (buffer %.2f s)" % N.JUMP_BUFFER_SEC)
-	_check(not _early_jump(N.JUMP_BUFFER_SEC + 0.05), "a jump pressed %.2f s before landing does not" % (N.JUMP_BUFFER_SEC + 0.05))
-	var full: Array = _jump(1000)
-	var tap: Array = _jump(2)
-	var tiles: float = full[0] / N.TILE_PX
-	_check(tiles >= 2.5 and tiles <= 4.0, "a held jump is %.2f tiles high (2.5 to 4)" % tiles)
-	_check(full[1] >= 0.30 and full[1] <= 0.45, "a held jump reaches the top in %.2f s (0.30 to 0.45)" % full[1])
-	_check(tap[0] < full[0] * 0.75, "a tap jumps lower (%.0f px) than a hold (%.0f px)" % [tap[0], full[0]])
-	_check(N.FALL_GRAVITY_MULT >= 1.5 and N.FALL_GRAVITY_MULT <= 2.0, "falling is %.1fx heavier than rising (1.5 to 2)" % N.FALL_GRAVITY_MULT)
-	var h = Hit.new()
-	var push: Vector2 = h.hit(100.0, 120.0)
-	_check(push.x > 0.0 and push.y < 0.0, "a hit pushes the player away from what hit it, and up")
-	_check(h.hit(100.0, 120.0) == Vector2.ZERO, "a second hit while invincible does nothing")
-	var frozen := 0
-	var steps := 0
-	while h.frozen() and steps < 100:
-		h.tick(DT)
-		frozen += 1
-		steps += 1
-	var stop := frozen * DT
-	_check(stop >= 0.04 - DT and stop <= 0.12 + DT, "the hit stop lasts %.0f ms (40 to 120)" % (stop * 1000.0))
-	h = Hit.new()
-	h.add_trauma(1.0)
-	var t := 0.0
-	while h.trauma > 0.0 and t < 2.0:
-		h.tick(DT)
-		t += DT
-	_check(t >= 0.2 - DT and t <= 0.4 + DT, "a full screen shake fades out in %.2f s (0.2 to 0.4)" % t)
-	h = Hit.new()
-	h.hit(0.0, 1.0)
-	t = 0.0
-	while h.hit(0.0, 1.0) == Vector2.ZERO and t < 3.0:
-		h.tick(DT)
-		t += DT
-	_check(t >= 0.5 and t <= 1.0 + DT, "invincible for %.2f s after a hit (0.5 to 1.0)" % t)
-	h = Hit.new()
-	h.landed()
-	for i in roundi(N.SQUASH_RETURN_SEC * 2.0 / DT):
-		h.tick(DT)
-	_check(h.squash.distance_to(Vector2.ONE) < 0.02, "the squash is back to normal within %.2f s" % (N.SQUASH_RETURN_SEC * 2.0))
-	print("FEEL: %s" % ("PASS (%d checks)" % _count if _failed == 0 else "FAIL (%d of %d failed)" % [_failed, _count]))
-	quit(0 if _failed == 0 else 1)
+	_run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+	print("%s %s" % ["PASS" if ok else "FAIL", label])
+
+func steps(count: int) -> void:
+	for i in count:
+		await physics_frame
+		room._physics_process(DT)
+
+func reset_pair() -> void:
+	for action in ["left", "right", "jump", "dash", "attack"]:
+		Input.action_release(action)
+	hero.position = Vector2(100, 498)
+	foe.position = Vector2(790, 498)
+	for fighter in [hero, foe]:
+		fighter.velocity = Vector2.ZERO
+		fighter.change("idle")
+		fighter.hurt_left = 0
+		fighter.immune = 0
+		fighter.dash_left = 0
+		fighter.cooldown = 0
+		fighter.grace = 0
+		fighter.buffer = 0
+		fighter.hp = 50
+	room.mode = "play"
+	room.freeze = 0
+
+func _run() -> void:
+	room = load("res://main.tscn").instantiate()
+	root.add_child(room)
+	room.set_physics_process(false)
+	hero = room.hero
+	foe = room.enemy
+	reset_pair()
+	await steps(2)
+	check(room.solids.size() == 5, "floor, two walls, two platforms")
+	Input.action_press("right")
+	await steps(6)
+	Input.action_release("right")
+	check(is_equal_approx(hero.velocity.x, hero.run_speed()), "run reaches configured speed in six steps")
+	await steps(6)
+	check(is_zero_approx(hero.velocity.x), "braking stops in six steps")
+	reset_pair()
+	await steps(2)
+	var floor_y := hero.position.y
+	Input.action_press("jump")
+	await steps(1)
+	var top := hero.position.y
+	var apex_frame := 1
+	for frame in range(2, 45):
+		await steps(1)
+		if hero.position.y < top:
+			top = hero.position.y
+			apex_frame = frame
+	Input.action_release("jump")
+	var height := floor_y - top
+	print("MEASURE: jump=%.3f px apex=%.3f s" % [height, apex_frame * DT])
+	check(absf(height - 96.0) < 4.8, "actual hero jump within 5% of 96 px")
+	check(absf(apex_frame * DT - 0.35) < 0.018, "actual hero apex within 5% of 0.35 s")
+	reset_pair()
+	await steps(2)
+	hero.position = Vector2(440, 300)
+	# Use real floor contact first, then leave the ledge by repositioning.
+	await steps(1)
+	await steps(4)
+	Input.action_press("jump")
+	await steps(1)
+	Input.action_release("jump")
+	check(hero.velocity.y < 0, "jump accepted about 0.09 s after leaving floor")
+	reset_pair()
+	await steps(2)
+	hero.position = Vector2(440, 300)
+	await steps(9)
+	Input.action_press("jump")
+	await steps(1)
+	Input.action_release("jump")
+	check(hero.velocity.y > 0, "jump refused after grace expires")
+	reset_pair()
+	await steps(2)
+	Input.action_press("dash")
+	await steps(1)
+	Input.action_release("dash")
+	check(is_equal_approx(hero.velocity.x, 576.0), "dash uses configured 576 px/s")
+	await steps(10)
+	check(hero.dash_left <= 0 and hero.cooldown > 0, "dash ends and cooldown remains")
+	reset_pair()
+	await steps(2)
+	foe.position = hero.position + Vector2(45, 0)
+	foe.enemy = false
+	# Drive each real sword state; keep the target in range to isolate hit rules.
+	for strike_index in 3:
+		hero.strike = strike_index
+		hero.change("sword")
+		hero.queued = false
+		foe.immune = 0
+		var before: int = foe.hp
+		var startup: int = root.get_node("Tune").frames("combo_startup_frames", strike_index)
+		for i in startup:
+			hero.hero_step(DT)
+		check(foe.hp == before, "strike %d startup cannot hit" % (strike_index + 1))
+		hero.hero_step(DT)
+		check(foe.hp == before - 1 and foe.velocity.x > 0 and room.freeze == 3, "strike %d hits, knocks back, freezes three frames" % (strike_index + 1))
+		for i in 4:
+			hero.hero_step(DT)
+		check(foe.hp == before - 1, "strike %d hits once only" % (strike_index + 1))
+	foe.enemy = true
+	await _combat_checks()
+	print("FEEL: %s (%d checks, %d failures)" % ["PASS" if failures == 0 else "FAIL", checks, failures])
+	room.queue_free()
+	await process_frame
+	quit(0 if failures == 0 else 1)
+
+func _combat_checks() -> void:
+	reset_pair()
+	await steps(2)
+	foe.position = Vector2(700, 498)
+	foe.enemy_step(DT)
+	check(foe.state == "patrol", "distant enemy patrols")
+	foe.position = hero.position + Vector2(160, 0)
+	foe.enemy_step(DT)
+	check(foe.state == "chase", "enemy notices and chases")
+	foe.position = hero.position + Vector2(45, 0)
+	foe.enemy_step(DT)
+	check(foe.state == "warning", "enemy telegraphs before attack")
+	var hp_before: int = hero.hp
+	for i in 23:
+		foe.enemy_step(DT)
+	check(foe.state == "warning" and hero.hp == hp_before, "warning lasts 24 frames without damage")
+	foe.enemy_step(DT)
+	check(foe.state == "attack", "warning enters attack")
+	foe.enemy_step(DT)
+	check(hero.hp == hp_before - 1, "enemy active frame damages hero")
+	check(not hero.receive_hit(-1, 1), "hero invulnerability rejects another hit")
+	for i in 4:
+		foe.enemy_step(DT)
+	check(foe.state == "recover", "enemy finishes active window")
+	for i in 30:
+		foe.enemy_step(DT)
+	check(foe.state == "patrol", "enemy recovers")
+	foe.hp = 1
+	check(foe.receive_hit(1, 1) and foe.state == "dead", "enemy can die")
+	check(not foe.receive_hit(1, 1), "dead enemy cannot take another hit")
+	await steps(4)
+	check(room.mode == "clear", "enemy death clears room after hit freeze")
+	reset_pair()
+	hero.hp = 1
+	hero.receive_hit(-1, 1)
+	room._physics_process(DT)
+	check(room.mode == "defeat", "hero death ends room")
+	reset_pair()
+	room.toggle_pause()
+	var old_position: Vector2 = hero.position
+	Input.action_press("right")
+	await steps(4)
+	Input.action_release("right")
+	check(room.mode == "pause" and hero.position == old_position, "pause stops simulation")
+	room.activate()
+	check(room.mode == "play", "resume returns to play")
+	# Test real combo advancement and reset without a target in range.
+	hero.strike = 0
+	hero.change("sword")
+	for strike_index in 3:
+		hero.queued = true
+		var duration: int = hero.total_frames()
+		for i in duration:
+			hero.hero_step(DT)
+		check(hero.strike == mini(strike_index + 1, 2), "combo advances through strike %d" % (strike_index + 1))
+	check(hero.state == "idle", "combo ends after third strike")
+	reset_pair()
+	await steps(2)
+	hero.position.y -= 12
+	hero.velocity.y = 150
+	await steps(1)
+	Input.action_press("jump")
+	await steps(1)
+	Input.action_release("jump")
+	await steps(4)
+	check(hero.velocity.y < 0, "jump buffered before landing fires on contact")
+	for action in ["left", "right", "jump", "dash", "attack", "start", "pause"]:
+		var has_key := false
+		var has_pad := false
+		for event in InputMap.action_get_events(action):
+			has_key = has_key or event is InputEventKey
+			has_pad = has_pad or event is InputEventJoypadButton
+		check(has_key and has_pad, action + " has keyboard and controller bindings")
