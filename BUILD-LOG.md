@@ -85,4 +85,12 @@ The step-0 deliverables were documents only.
 - Limits: original geometric graybox shapes only; no finished art, audio, real
   phone/controller testing, or manual browser-input test. No paid media made.
 - Final export binaries were generated locally; they are not stored in Git.
+- Review regressions: REVIEW: PASS (21 checks, 0 failures). Menu confirmation
+  is consumed until released; zero optional effects/buffers remain valid; collision
+  and sword overlap dimensions come from FEEL.json.
+- Latest repeat: FEEL passed 45 checks; SMOKE passed 300 frames with 0 errors.
+  Web/Linux exports succeeded. The 10-second tool run completed 600 frames with
+  0 errors/warnings and reached hero defeat; it did not land sword hits.
+- Latest Web picture: hero on lower platform, enemy on floor, readable HUD;
+  geometric graybox only. Real controller/phone input and audio remain unchecked.
 - Next: owner play/review and device checks; no extra content in this task.
