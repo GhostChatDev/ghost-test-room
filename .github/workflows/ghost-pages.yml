@@ -26,21 +26,6 @@ jobs:
       - name: Build the site
         run: |
           OUT=.
-          # A Godot project: download the editor and the template that make the web build.
-          if [ -f project.godot ]; then
-            GODOT=4.7.2-stable
-            mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates"
-            curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/${GODOT}/Godot_v${GODOT}_linux.x86_64.zip"
-            unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-            chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT}_linux.x86_64"
-            curl -fsSL -o "$RUNNER_TEMP/templates.tpz" "https://github.com/godotengine/godot/releases/download/${GODOT}/Godot_v${GODOT}_export_templates.tpz"
-            mkdir -p "$RUNNER_TEMP/tpl"
-            unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/tpl"
-            mv "$RUNNER_TEMP/tpl/templates" "$HOME/.local/share/godot/export_templates/${GODOT}"
-            "$RUNNER_TEMP/godot/Godot_v${GODOT}_linux.x86_64" --headless --import
-            "$RUNNER_TEMP/godot/Godot_v${GODOT}_linux.x86_64" --headless --export-release Web build/web/index.html
-            OUT=build/web
-          fi
           if [ -f package.json ]; then
             if [ -f package-lock.json ]; then npm ci; else npm install; fi
             REPO_NAME="${GITHUB_REPOSITORY#*/}"
