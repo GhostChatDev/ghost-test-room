@@ -9,16 +9,17 @@ Needs Python 3 and Pillow (python3 -m pip install pillow).
 
 What it writes in the --out folder:
    front.png  three_quarter.png  side.png  back.png   all the same size, RGBA
-   views.json   the size of the canvas and the box of each figure, with the feet line
-The four pictures can be swapped for one another as frames: same height, same feet line,
+   views.json   the size of the canvas, the feet line and the box of each figure
+The four pictures can be swapped for one another as frames: same size, same feet line,
 the figure centred left to right.
 
 The background:
    A flat key colour gives the cleanest cut. Every pixel of that colour goes, also inside the figure.
    With --key auto (the start) the tool looks at the edge of the sheet. If the edge is one flat
-   colour it uses it as the key. Otherwise it fits a smooth gradient from the edge pixels and
-   removes what is joined to the edge, plus soft grey floor shadows. Gaps fully enclosed by the
-   figure stay unless --holes is given; on a painted sheet a pale blade can look like the background.
+   colour it uses it as the key. Otherwise it fits a smooth gradient to the edge pixels and removes
+   what is joined to the edge, plus soft grey floor shadows and printed labels under the figures.
+   Gaps fully enclosed by the figure stay unless --holes is given; on a painted sheet a pale blade
+   can look like the background.
 """
 import argparse
 import json
@@ -95,7 +96,7 @@ def basis(u, v):
 def fit_gradient(raw, w, h):
     """Coefficients of a smooth background (one list of ten per channel), fitted to a band of pixels along the edge of the sheet.
 
-    Figures, shadows and labels that reach into the band are left out by repeating the fit on the samples that fit best."""
+    Figures and shadows that reach into the band are left out by fitting again on the samples that fit best."""
     terms = len(basis(0.0, 0.0))
     cx, cy = w / 2.0, h / 2.0
     every = max(1, min(w, h) // 120)
@@ -114,66 +115,15 @@ def fit_gradient(raw, w, h):
             coef.append(solve([row[:] for row in ata], rhs))
         scored = []
         for x, y in samples:
-            b = basis((x - cx) / w, (y - cy) / h)
+            terms_xy = basis((x - cx) / w, (y - cy) / h)
             i = 3 * (y * w + x)
-            scored.append((max(abs(raw[i + c] - sum(k * t for k, t in zip(coef[c], b))) for c in range(3)), x, y))
+            scored.append((max(abs(raw[i + c] - sum(k * t for k, t in zip(coef[c], terms_xy))) for c in range(3)), x, y))
         scored.sort()
-        keep = max(terms * 12, len(samples) * 7 // 10)
-        new = [(x, y) for _, x, y in scored[:keep]]
+        new = [(x, y) for _, x, y in scored[:max(terms * 12, len(samples) * 7 // 10)]]
         if new == pick:
             break
         pick = new
     return coef, (cx, cy)
-
-
-def find_views(mask, w, h, count):
-    """Count boxes (x0, y0, x1, y1) around the figures in a column mask. Raises ValueError with a plain message."""
-    col = [0] * w
-    for y in range(h):
-        row = y * w
-        for x in range(w):
-            if mask[row + x]:
-                col[x] += 1
-    if not any(col):
-        raise ValueError("nothing was found on the sheet: the key colour is probably wrong")
-    if count == 4:
-        gaps, best = 0, None
-        # A figure (with a sword or cloak sticking out) leaves no empty column between views, so the
-        # cut is made where the column count is lowest: the sum over three cut points, found by
-        # trying each one in turn. Prefer the lowest total, then the most even spacing of the cuts.
-        for a in range(w):
-            if col[a] > h * 0.03:
-                continue
-            for b in range(a + w // 12, w):
-                if col[b] > h * 0.03:
-                    continue
-                for c in range(b + w // 12, w):
-                    if col[c] > h * 0.03:
-                        continue
-                    total = col[a] + col[b] + col[c]
-                    spread = max(b - a, c - b, w - c) - min(b - a, c - b, w - c)
-                    if best is None or total < best[0] or (total == best[0] and spread < best[1]):
-                        best = (total, spread, a, b, c)
-        if best is None:
-            raise ValueError("could not find four separate views: expected four figures side by side with a gap between each")
-        first = 0
-        while not col[first]:
-            first += 1
-        last = w - 1
-        while not col[last]:
-            last -= 1
-        cuts = [first - PAD, best[2], best[3], best[4], last + PAD]
-    else:
-        raise ValueError("only four views in a row are supported for now")
-    boxes = []
-    for n in range(count):
-        x0 = max(0, cuts[n])
-        x1 = min(w - 1, cuts[n + 1])
-        ys = [y for y in range(h) if any(mask[y * w + x] for x in range(x0, x1 + 1))]
-        if not ys:
-            raise ValueError(f"view {n + 1} is empty")
-        boxes.append((x0, min(ys), x1, max(ys)))
-    return boxes
 
 
 def flood_from_edges(w, h, take):
@@ -187,51 +137,91 @@ def flood_from_edges(w, h, take):
     while q:
         i = q.popleft()
         x = i % w
-        if x > 0 and (j := i - 1) >= 0 and not seen[j] and take(j, x - 1, i // w, w, h):
-            seen[j] = 1
-            q.append(j)
-        if x < w - 1 and (j := i + 1) < w * h and not seen[j] and take(j, x + 1, i // w, w, h):
-            seen[j] = 1
-            q.append(j)
-        if i >= w and (j := i - w) >= 0 and not seen[j] and take(j, x, i // w - 1, w, h):
-            seen[j] = 1
-            q.append(j)
-        if (j := i + w) < w * h and not seen[j] and take(j, x, i // w + 1, w, h):
-            seen[j] = 1
-            q.append(j)
+        for j, nx in ((i - 1, x - 1), (i + 1, x + 1), (i - w, x), (i + w, x)):
+            if 0 <= j < w * h and 0 <= nx < w and not seen[j] and take(j, nx, j // w, w, h):
+                seen[j] = 1
+                q.append(j)
     return seen
+
+
+def find_views(gone, w, h):
+    """Four boxes (x0, y0, x1, y1), left to right, that each hold one figure. Raises ValueError with a plain message."""
+    col = [0] * w
+    for y in range(h):
+        row = y * w
+        for x in range(w):
+            if not gone[row + x]:
+                col[x] += 1
+    first = 0
+    while first < w and not col[first]:
+        first += 1
+    last = w - 1
+    while last >= 0 and not col[last]:
+        last -= 1
+    if first > last:
+        raise ValueError("nothing was found on the sheet: the key colour is probably wrong")
+    # A figure's sword or cloak can leave no empty column between two views, so the cuts go where
+    # the column count is lowest: the three cuts with the smallest total, at least a gap apart.
+    gap = max(1, w // 20)
+    limit = h * 0.03
+    best_before = [None] * w
+    low = None
+    for x in range(first + 2 * gap, w):
+        a = x - gap
+        if a <= last and col[a] <= limit and (low is None or col[a] < low[0]):
+            low = (col[a], a)
+        best_before[x] = low
+    best = None
+    for c in range(first + 2 * gap, last - gap + 1):
+        if col[c] > h * 0.03:
+            continue
+        for b in range(first + gap, c - gap + 1):
+            a = best_before[b]
+            if col[b] > h * 0.03 or a is None:
+                continue
+            total = a[0] + col[b] + col[c]
+            spread = max(b - a[1], c - b, last - c) - min(b - a[1], c - b, last - c)
+            if best is None or total < best[0] or (total == best[0] and spread < best[1]):
+                best = (total, spread, a[1], b, c)
+    if best is None:
+        raise ValueError("could not find four separate views: expected four figures side by side, with space between each")
+    cuts = [first - PAD, best[2], best[3], best[4], last + PAD]
+    boxes = []
+    for n in range(4):
+        x0, x1 = max(0, cuts[n]), min(w - 1, cuts[n + 1])
+        ys = [y for y in range(h) if any(not gone[y * w + x] for x in range(x0, x1 + 1))]
+        if not ys:
+            raise ValueError(f"view {n + 1} has nothing in it")
+        boxes.append((x0, min(ys), x1, max(ys)))
+    return boxes
 
 
 def cut_flat(raw, w, h, key, tol):
     """True for every pixel within tol of the flat key colour, wherever it is (also inside the figure)."""
     gone = bytearray(w * h)
-    kr, kg, kb = key
     for i in range(w * h):
         j = 3 * i
-        if abs(raw[j] - kr) <= tol and abs(raw[j + 1] - kg) <= tol and abs(raw[j + 2] - kb) <= tol:
+        if all(abs(raw[j + c] - key[c]) <= tol for c in range(3)):
             gone[i] = 1
     return gone
 
 
-def darker_than_background(raw, coef, cx, cy, w, h, i, x, y):
-    """How much darker than the fitted background pixel i is: the biggest difference over the channels."""
-    u, v = (x - cx) / w, (y - cy) / h
-    j = 3 * i
-    terms = basis(u, v)
-    return max(sum(k * b for k, b in zip(coef[c], terms)) - raw[j + c] for c in range(3))
-
-
 def cut_gradient(raw, w, h, tol, holes):
-    """True for the smooth background joined to the edge of the sheet, and for soft grey floor shadows."""
+    """True for the smooth background joined to the edge, for dark printed labels under the figures, and for soft grey floor shadows."""
     coef, (cx, cy) = fit_gradient(raw, w, h)
     top, floor = int(h * 0.78), int(h * 0.94)
-    smallest = max(24, w * h // 2000)
+    # The printed labels ("FRONT", ...) sit in the last rows. Their grey is far darker than any
+    # shadow on the floor, so anything that dark down there is a label, never part of a figure.
+    label_rows, label_dark = int(h * 0.95), 110
 
     def shade_at(i, x, y):
-        """0 = the plain background, 1 = at the edge of a floor shadow, 2 = picture that stays."""
-        shade = darker_than_background(raw, coef, cx, cy, w, h, i, x, y)
+        """0 = the plain background, 1 = something that is not the figure, 2 = picture that stays."""
+        terms = basis((x - cx) / w, (y - cy) / h)
+        shade = max(sum(k * t for k, t in zip(coef[c], terms)) - raw[3 * i + c] for c in range(3))
         if abs(shade) <= tol:
             return 0
+        if y >= label_rows and shade >= label_dark:
+            return 1
         if top <= y < floor and tol < shade <= 95 and max(raw[3 * i:3 * i + 3]) - min(raw[3 * i:3 * i + 3]) <= 10:
             return 1
         return 2
@@ -241,78 +231,57 @@ def cut_gradient(raw, w, h, tol, holes):
         s = shade_at(i, i % w, i // w)
         if s == 1 or (holes and s == 0):
             gone[i] = 1
-    drop_small_pieces(gone, w, h, top, floor, smallest)
     return gone
-
-
-def drop_small_pieces(gone, w, h, y0, y1, smallest):
-    """In the floor band (rows y0 to y1), set gone for every separate piece of picture smaller than smallest pixels.
-
-    That removes labels, floor guide lines and bits of shadow that are not joined to a figure."""
-    for start in range(y0 * w, y1 * w):
-        if gone[start]:
-            continue
-        piece, stack = [start], [start]
-        gone[start] = 1
-        while stack:
-            i = stack.pop()
-            x, y = i % w, i // w
-            for j in ((i - 1, i + 1, i - w, i + w, i - w - 1, i - w + 1, i + w - 1, i + w + 1)
-                      if 0 < x < w - 1 else tuple(k for k in (i - 1, i + 1, i - w, i + w, i - w - 1, i - w + 1, i + w - 1, i + w + 1)
-                                                    if 0 <= k < w * h and x - 1 <= k % w <= x + 1)):
-                if y0 * w <= j < y1 * w and not gone[j]:
-                    gone[j] = 1
-                    piece.append(j)
-                    stack.append(j)
-        if len(piece) >= smallest:
-            for i in piece:
-                gone[i] = 0
 
 
 def edge_is_flat(raw, w, h, tol):
     """The key colour when the whole edge of the sheet is one flat colour, else None."""
     first = raw[0:3]
-    return tuple(first) if all(max(raw[3 * i], raw[3 * i + 1], raw[3 * i + 2]) - min(raw[3 * i], raw[3 * i + 1], raw[3 * i + 2]) <= 6
-                             and all(abs(raw[3 * i + c] - first[c]) <= tol for c in range(3)) for i in edge_pixels(w, h)) else None
+    for i in edge_pixels(w, h):
+        if max(raw[3 * i:3 * i + 3]) - min(raw[3 * i:3 * i + 3]) > 6 or any(abs(raw[3 * i + c] - first[c]) > tol for c in range(3)):
+            return None
+    return tuple(first)
 
 
 def figure_box(gone, w, h, box):
     """Tight box (x0, y0, x1, y1) of what is left inside box, or None when nothing is left."""
     x0, y0, x1, y1 = box
-    left, right, top, bottom = x1 + 1, -1, y1 + 1, -1
+    left, right, top, bottom = w, -1, h, -1
     for y in range(y0, y1 + 1):
         row = y * w
         for x in range(x0, x1 + 1):
             if not gone[row + x]:
-                left, right, top, bottom = min(left, x), max(right, x), min(top, y), max(bottom, y)
+                left, right = min(left, x), max(right, x)
+                top, bottom = min(top, y), max(bottom, y)
     return None if right < 0 else (left, top, right, bottom)
 
 
 def build_views(sheet, gone, boxes, names, out):
-    """Write the PNGs and views.json. Returns the report dict."""
+    """Write the four PNGs and views.json. Returns the report dict."""
     w, h = sheet.size
     figs = [(name, box, figure_box(gone, w, h, box)) for name, box in zip(names, boxes)]
     if any(fig is None for _, _, fig in figs):
         raise ValueError("one of the four views has nothing left after removing the background")
-    feet = max(f[3] for _, _, f in figs)
-    top = min(f[1] for _, _, f in figs)
-    widest = max(f[2] - f[0] + 1 for _, _, f in figs)
-    cw, ch = widest + 2 * PAD, feet - top + 1 + 2 * PAD
+    feet = max(fig[3] for _, _, fig in figs)
+    top = min(fig[1] for _, _, fig in figs)
+    widths = [fig[2] - fig[0] + 1 for _, _, fig in figs]
+    cw, ch = max(widths) + 2 * PAD, feet - top + 1 + 2 * PAD
     report = {"canvas": [cw, ch], "feet_y": feet - top + PAD, "views": {}}
     out.mkdir(parents=True, exist_ok=True)
     for name, box, fig in figs:
-        canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        fw, fh = fig[2] - fig[0] + 1, fig[3] - fig[1] + 1
         crop = sheet.crop((fig[0], fig[1], fig[2] + 1, fig[3] + 1)).convert("RGBA")
-        row_bytes = fig[2] - fig[0] + 1
         keep = bytearray()
         for y in range(fig[1], fig[3] + 1):
-            keep += bytes(0 if gone[y * w + x] else 255 for x in range(fig[0], fig[2] + 1))
-        alpha = Image.frombytes("L", (row_bytes, fig[3] - fig[1] + 1), bytes(keep))
-        crop.putalpha(alpha)
-        x = (cw - crop.width) // 2
-        canvas.paste(crop, (x, fig[3] - top + PAD - crop.height + 1))
+            row = y * w
+            for x in range(fig[0], fig[2] + 1):
+                keep.append(0 if gone[row + x] else 255)
+        crop.putalpha(Image.frombytes("L", (fw, fh), bytes(keep)))
+        canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        at = ((cw - fw) // 2, feet - fig[3] + PAD)
+        canvas.paste(crop, at)
         canvas.save(out / f"{name}.png")
-        report["views"][name] = {"file": f"{name}.png", "x": x, "y": fig[3] - top + PAD - crop.height + 1, "w": crop.width, "h": crop.height, "source_box": list(box)}
+        report["views"][name] = {"file": f"{name}.png", "x": at[0], "y": at[1], "w": fw, "h": fh, "source_box": list(box)}
     (out / "views.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
     return report
 
@@ -332,15 +301,14 @@ def run(sheet_path, out, key="auto", tol=24, names=None, holes=False):
         sheet = flat
     raw = array("B", sheet.tobytes())
     if key == "auto":
-        found = edge_is_flat(raw, w, h, tol)
-        key = found
+        key = edge_is_flat(raw, w, h, tol)
     if key is not None:
         how = "flat key %d,%d,%d" % key
         gone = cut_flat(raw, w, h, key, tol)
     else:
         how = "smooth gradient"
         gone = cut_gradient(raw, w, h, tol, holes)
-    boxes = find_views(gone, w, h, 4)
+    boxes = find_views(gone, w, h)
     report = build_views(sheet, gone, boxes, names, Path(out))
     report["source"] = Path(sheet_path).name
     report["background"] = how
