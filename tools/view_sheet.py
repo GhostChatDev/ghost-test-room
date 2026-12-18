@@ -206,31 +206,53 @@ def cut_flat(raw, w, h, key, tol):
     return gone
 
 
+def drop_small_pieces(gone, w, h, y0, smallest):
+    """From row y0 down, set gone for every separate piece of picture smaller than smallest pixels.
+
+    Printed labels and floor guide lines lie under the feet and are not joined to a figure."""
+    for start in range(y0 * w, w * h):
+        if gone[start]:
+            continue
+        piece, stack = [start], [start]
+        gone[start] = 1
+        while stack:
+            i = stack.pop()
+            x = i % w
+            for j, nx in ((i - 1, x - 1), (i + 1, x + 1), (i - w, x), (i + w, x)):
+                if y0 * w <= j < w * h and 0 <= nx < w and not gone[j]:
+                    gone[j] = 1
+                    piece.append(j)
+                    stack.append(j)
+        if len(piece) >= smallest:
+            for i in piece:
+                gone[i] = 0
+
+
 def cut_gradient(raw, w, h, tol, holes):
-    """True for the smooth background joined to the edge, for dark printed labels under the figures, and for soft grey floor shadows."""
+    """True for the smooth background reached from the edge, for the pale floor and its shadows, and for the printed labels."""
     coef, (cx, cy) = fit_gradient(raw, w, h)
     top, floor = int(h * 0.78), int(h * 0.94)
-    # The printed labels ("FRONT", ...) sit in the last rows. Their grey is far darker than any
-    # shadow on the floor, so anything that dark down there is a label, never part of a figure.
-    label_rows, label_dark = int(h * 0.95), 110
+    smallest = max(24, w * h // 300)
 
     def shade_at(i, x, y):
-        """0 = the plain background, 1 = something that is not the figure, 2 = picture that stays."""
+        """0 = the plain background, 1 = pale floor or floor shadow, 2 = picture that stays."""
         terms = basis((x - cx) / w, (y - cy) / h)
         shade = max(sum(k * t for k, t in zip(coef[c], terms)) - raw[3 * i + c] for c in range(3))
         if abs(shade) <= tol:
             return 0
-        if y >= label_rows and shade >= label_dark:
-            return 1
-        if top <= y < floor and tol < shade <= 95 and max(raw[3 * i:3 * i + 3]) - min(raw[3 * i:3 * i + 3]) <= 10:
+        # On the floor (the lower part of a standing sheet) a plain grey close to the background is
+        # floor or its soft shadow: it also shows between the legs, where the edge of the sheet does
+        # not reach. The figure's own plain greys (outlines, dark cloth) are darker and stay.
+        if top <= y < floor and -60 <= shade <= 95 and max(raw[3 * i:3 * i + 3]) - min(raw[3 * i:3 * i + 3]) <= 10:
             return 1
         return 2
 
-    gone = flood_from_edges(w, h, lambda i, x, y, ww, hh: shade_at(i, x, y) == 0)
+    gone = flood_from_edges(w, h, lambda i, x, y, ww, hh: shade_at(i, x, y) != 2)
     for i in range(w * h):
         s = shade_at(i, i % w, i // w)
         if s == 1 or (holes and s == 0):
             gone[i] = 1
+    drop_small_pieces(gone, w, h, floor, smallest)
     return gone
 
 
