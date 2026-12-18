@@ -252,8 +252,32 @@ def cut_gradient(raw, w, h, tol, holes):
         s = shade_at(i, i % w, i // w)
         if s == 1 or (holes and s == 0):
             gone[i] = 1
+    keep_small_floor_bits(gone, w, h, top, floor, floor, w * h // 1500)
     drop_small_pieces(gone, w, h, floor, smallest)
     return gone
+
+
+def keep_small_floor_bits(gone, w, h, y0, y1, tested, smallest):
+    """Put back small patches of plain grey that were taken for floor inside the floor band (rows y0 to y1).
+
+    A highlight on a strap or a pale bit of armour is a small patch of plain grey too. Real floor
+    between the legs is a large patch, so only patches of at least smallest pixels go back."""
+    for start in range(y0 * w, y1 * w):
+        if not gone[start]:
+            continue
+        piece, stack = [start], [start]
+        gone[start] = 0
+        while stack:
+            i = stack.pop()
+            x = i % w
+            for j, nx in ((i - 1, x - 1), (i + 1, x + 1), (i - w, x), (i + w, x)):
+                if y0 * w <= j < y1 * w and 0 <= nx < w and gone[j]:
+                    gone[j] = 0
+                    piece.append(j)
+                    stack.append(j)
+        if len(piece) >= smallest:
+            for i in piece:
+                gone[i] = 1
 
 
 def edge_is_flat(raw, w, h, tol):
