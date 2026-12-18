@@ -197,27 +197,27 @@ def find_views(mask, w, h, count):
     return boxes
 
 
-def flood_from_edges(is_bg, w, h, take):
-    """Mark every background pixel joined to the edge of the sheet that passes take(i, x, y, w, h)."""
+def flood_from_edges(w, h, take):
+    """Mark every pixel joined to the edge of the sheet that passes take(i, x, y, w, h)."""
     seen = bytearray(w * h)
     q = deque()
     for i in edge_pixels(w, h):
-        if is_bg[i] and not seen[i]:
+        if not seen[i] and take(i, i % w, i // w, w, h):
             seen[i] = 1
             q.append(i)
     while q:
         i = q.popleft()
         x = i % w
-        if x > 0 and (j := i - 1) >= 0 and is_bg[j] and not seen[j] and take(j, x - 1, i // w, w, h):
+        if x > 0 and (j := i - 1) >= 0 and not seen[j] and take(j, x - 1, i // w, w, h):
             seen[j] = 1
             q.append(j)
-        if x < w - 1 and (j := i + 1) < w * h and is_bg[j] and not seen[j] and take(j, x + 1, i // w, w, h):
+        if x < w - 1 and (j := i + 1) < w * h and not seen[j] and take(j, x + 1, i // w, w, h):
             seen[j] = 1
             q.append(j)
-        if i >= w and (j := i - w) >= 0 and is_bg[j] and not seen[j] and take(j, x, i // w - 1, w, h):
+        if i >= w and (j := i - w) >= 0 and not seen[j] and take(j, x, i // w - 1, w, h):
             seen[j] = 1
             q.append(j)
-        if (j := i + w) < w * h and is_bg[j] and not seen[j] and take(j, x, i // w + 1, w, h):
+        if (j := i + w) < w * h and not seen[j] and take(j, x, i // w + 1, w, h):
             seen[j] = 1
             q.append(j)
     return seen
@@ -244,21 +244,23 @@ def darker_than_background(raw, coef, cx, cy, w, h, i, x, y):
 def cut_gradient(raw, w, h, tol, holes):
     """True for the smooth background joined to the edge of the sheet, and for soft grey floor shadows."""
     coef, (cx, cy) = fit_gradient(raw, w, h, tol)
-    floor = int(h * 0.78)
-    shadow = floor // 2
+    top, floor = int(h * 0.78), int(h * 0.94)
+    shadow = top // 2
 
-    def is_bg(i):
-        x, y = i % w, i // w
-        j = 3 * i
-        if abs(darker_than_background(raw, coef, cx, cy, w, h, i, x, y)) <= tol:
-            return True
-        return y >= floor and shadow <= darker_than_background(raw, coef, cx, cy, w, h, i, x, y) <= 95 and max(raw[j:j + 3]) - min(raw[j:j + 3]) <= 10
+    def shade_at(i, x, y):
+        """0 = the plain background, 1 = at the edge of a floor shadow, 2 = picture that stays."""
+        shade = darker_than_background(raw, coef, cx, cy, w, h, i, x, y)
+        if abs(shade) <= tol:
+            return 0
+        if top <= y < floor and shadow <= shade <= 95 and max(raw[3 * i:3 * i + 3]) - min(raw[3 * i:3 * i + 3]) <= 10:
+            return 1
+        return 2
 
-    gone = flood_from_edges(None, w, h, lambda i, x, y, ww, hh: is_bg(i))
-    if holes:
-        for i in range(w * h):
-            if is_bg(i):
-                gone[i] = 1
+    gone = flood_from_edges(w, h, lambda i, x, y, ww, hh: shade_at(i, x, y) == 0)
+    for i in range(w * h):
+        s = shade_at(i, i % w, i // w)
+        if s == 1 or (holes and s == 0):
+            gone[i] = 1
     return gone
 
 
@@ -308,3 +310,53 @@ def build_views(sheet, gone, boxes, names, out):
         report["views"][name] = {"file": f"{name}.png", "x": x, "y": fig[3] - top + PAD - crop.height + 1, "w": crop.width, "h": crop.height, "source_box": list(box)}
     (out / "views.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
     return report
+
+
+def run(sheet_path, out, key="auto", tol=24, names=None, holes=False):
+    """Cut the sheet and write the four views. Returns the report dict (the same as views.json)."""
+    names = names or NAMES
+    sheet = Image.open(sheet_path)
+    if sheet.mode not in ("RGB", "RGBA"):
+        sheet = sheet.convert("RGB")
+    w, h = sheet.size
+    if w < 8 or h < 8:
+        raise ValueError("the sheet is too small to hold four views")
+    if sheet.mode == "RGBA":
+        flat = Image.new("RGB", (w, h), sheet.getpixel((0, 0))[:3])
+        flat.paste(sheet, mask=sheet.getchannel("A"))
+        sheet = flat
+    raw = array("B", sheet.tobytes())
+    how = ""
+    if key == "auto":
+        found = edge_is_flat(raw, w, h, tol)
+        key = found if found is not None else None
+        how = "flat key %d,%d,%d" % key if key is not None else "smooth gradient"
+    else:
+        how = "flat key %d,%d,%d" % key
+    if key is not None:
+        gone = cut_flat(raw, w, h, key, tol)
+    else:
+        gone = cut_gradient(raw, w, h, (tol, tol, tol), holes)
+    boxes = find_views(gone, w, h, 4)
+    report = build_views(sheet, gone, boxes, names, Path(out))
+    report["source"] = Path(sheet_path).name
+    report["background"] = how
+    (Path(out) / "views.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
+    return report
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    try:
+        report = run(args.sheet, args.out, args.key, args.tolerance, args.names, args.holes)
+    except (OSError, ValueError) as e:
+        print(f"view_sheet: {e}")
+        return 1
+    print(f"Background: {report['background']}. Canvas {report['canvas'][0]} x {report['canvas'][1]}, feet line y = {report['feet_y']}.")
+    for name, v in report["views"].items():
+        print(f"  {v['file']}: figure {v['w']} x {v['h']} at ({v['x']}, {v['y']})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
