@@ -87,64 +87,43 @@ def solve(a, b):
     return x
 
 
-def fit_gradient(raw, w, h, tol):
-    """Coefficients of a smooth background (one list per channel: 1, u, v, u*u, v*v, u*v)."""
+def basis(u, v):
+    """The ten terms of a smooth picture up to the third degree: 1, u, v, u*u, u*v, v*v, u*u*u, u*u*v, u*v*v, v*v*v."""
+    return (1.0, u, v, u * u, u * v, v * v, u * u * u, u * u * v, u * v * v, v * v * v)
+
+
+def fit_gradient(raw, w, h):
+    """Coefficients of a smooth background (one list of ten per channel), fitted to a band of pixels along the edge of the sheet.
+
+    Figures, shadows and labels that reach into the band are left out by repeating the fit on the samples that fit best."""
+    terms = len(basis(0.0, 0.0))
     cx, cy = w / 2.0, h / 2.0
     every = max(1, min(w, h) // 120)
     border = max(2, int(min(w, h) * 0.04))
-    samples = []
-    for y in range(0, h, every):
-        for x in range(0, w, every):
-            if x < border or x >= w - border or y < border or y >= h - border:
-                samples.append((x, y))
-    coef = None
-    for limit in (90, 50, 30, 18, 12, 12):
-        rows, rhs = [], [[], [], []]
-        pick = samples
-        if coef is not None:
-            pick = []
-            for x, y in samples:
-                i = 3 * (y * w + x)
-                u, v = (x - cx) / w, (y - cy) / h
-                basis = (1.0, u, v, u * u, v * v, u * v)
-                if all(abs(raw[i + c] - sum(k * b for k, b in zip(coef[c], basis))) <= limit for c in range(3)):
-                    pick.append((x, y))
-        if len(pick) < 60:
-            raise ValueError("the background could not be measured from the edge of the sheet")
-        for x, y in pick:
-            u, v = (x - cx) / w, (y - cy) / h
-            rows.append((1.0, u, v, u * u, v * v, u * v))
+    samples = [(x, y) for y in range(0, h, every) for x in range(0, w, every)
+               if x < border or x >= w - border or y < border or y >= h - border]
+    if len(samples) < terms * 12:
+        raise ValueError("the sheet is too small to measure its background from the edge")
+    pick, coef = samples, None
+    for _ in range(8):
+        rows = [basis((x - cx) / w, (y - cy) / h) for x, y in pick]
+        ata = [[sum(r[a] * r[b] for r in rows) for b in range(terms)] for a in range(terms)]
+        coef = []
+        for c in range(3):
+            rhs = [sum(rows[n][a] * raw[3 * (pick[n][1] * w + pick[n][0]) + c] for n in range(len(rows))) for a in range(terms)]
+            coef.append(solve([row[:] for row in ata], rhs))
+        scored = []
+        for x, y in samples:
+            b = basis((x - cx) / w, (y - cy) / h)
             i = 3 * (y * w + x)
-            for c in range(3):
-                rhs[c].append(float(raw[i + c]))
-        ata = [[sum(r[a] * r[b] for r in rows) for b in range(6)] for a in range(6)]
-        coef = [solve([row[:] for row in ata], [sum(rows[n][a] * rhs[c][n] for n in range(len(rows))) for a in range(6)]) for c in range(3)]
+            scored.append((max(abs(raw[i + c] - sum(k * t for k, t in zip(coef[c], b))) for c in range(3)), x, y))
+        scored.sort()
+        keep = max(terms * 12, len(samples) * 7 // 10)
+        new = [(x, y) for _, x, y in scored[:keep]]
+        if new == pick:
+            break
+        pick = new
     return coef, (cx, cy)
-
-
-def gradient_background(raw, w, h, tol):
-    """True for every pixel that looks like the smooth background (within tol of the fitted colour)."""
-    coef, (cx, cy) = fit_gradient(raw, w, h, tol)
-    is_bg = bytearray(w * h)
-    for y in range(h):
-        v = (y - cy) / h
-        for x in range(w):
-            u = (x - cx) / w
-            i = 3 * (y * w + x)
-            for c in range(3):
-                g = 0.0
-                for k, b in enumerate((1.0, u, v, u * u, v * v, u * v)):
-                    g += coef[c][k] * b
-                if abs(raw[i + c] - g) > tol[c]:
-                    break
-            else:
-                is_bg[y * w + x] = 1
-    return is_bg
-
-
-def shadow_threshold(raw, w, h, bg):
-    """How much darker than the background a pixel must be near the floor to count as a cast shadow."""
-    return 26
 
 
 def find_views(mask, w, h, count):
@@ -238,21 +217,22 @@ def darker_than_background(raw, coef, cx, cy, w, h, i, x, y):
     """How much darker than the fitted background pixel i is: the biggest difference over the channels."""
     u, v = (x - cx) / w, (y - cy) / h
     j = 3 * i
-    return max(sum(k * b for k, b in zip(coef[c], (1.0, u, v, u * u, v * v, u * v))) - raw[j + c] for c in range(3))
+    terms = basis(u, v)
+    return max(sum(k * b for k, b in zip(coef[c], terms)) - raw[j + c] for c in range(3))
 
 
 def cut_gradient(raw, w, h, tol, holes):
     """True for the smooth background joined to the edge of the sheet, and for soft grey floor shadows."""
-    coef, (cx, cy) = fit_gradient(raw, w, h, tol)
+    coef, (cx, cy) = fit_gradient(raw, w, h)
     top, floor = int(h * 0.78), int(h * 0.94)
-    shadow = top // 2
+    smallest = max(24, w * h // 2000)
 
     def shade_at(i, x, y):
         """0 = the plain background, 1 = at the edge of a floor shadow, 2 = picture that stays."""
         shade = darker_than_background(raw, coef, cx, cy, w, h, i, x, y)
         if abs(shade) <= tol:
             return 0
-        if top <= y < floor and shadow <= shade <= 95 and max(raw[3 * i:3 * i + 3]) - min(raw[3 * i:3 * i + 3]) <= 10:
+        if top <= y < floor and tol < shade <= 95 and max(raw[3 * i:3 * i + 3]) - min(raw[3 * i:3 * i + 3]) <= 10:
             return 1
         return 2
 
@@ -261,7 +241,32 @@ def cut_gradient(raw, w, h, tol, holes):
         s = shade_at(i, i % w, i // w)
         if s == 1 or (holes and s == 0):
             gone[i] = 1
+    drop_small_pieces(gone, w, h, top, floor, smallest)
     return gone
+
+
+def drop_small_pieces(gone, w, h, y0, y1, smallest):
+    """In the floor band (rows y0 to y1), set gone for every separate piece of picture smaller than smallest pixels.
+
+    That removes labels, floor guide lines and bits of shadow that are not joined to a figure."""
+    for start in range(y0 * w, y1 * w):
+        if gone[start]:
+            continue
+        piece, stack = [start], [start]
+        gone[start] = 1
+        while stack:
+            i = stack.pop()
+            x, y = i % w, i // w
+            for j in ((i - 1, i + 1, i - w, i + w, i - w - 1, i - w + 1, i + w - 1, i + w + 1)
+                      if 0 < x < w - 1 else tuple(k for k in (i - 1, i + 1, i - w, i + w, i - w - 1, i - w + 1, i + w - 1, i + w + 1)
+                                                    if 0 <= k < w * h and x - 1 <= k % w <= x + 1)):
+                if y0 * w <= j < y1 * w and not gone[j]:
+                    gone[j] = 1
+                    piece.append(j)
+                    stack.append(j)
+        if len(piece) >= smallest:
+            for i in piece:
+                gone[i] = 0
 
 
 def edge_is_flat(raw, w, h, tol):
@@ -326,17 +331,15 @@ def run(sheet_path, out, key="auto", tol=24, names=None, holes=False):
         flat.paste(sheet, mask=sheet.getchannel("A"))
         sheet = flat
     raw = array("B", sheet.tobytes())
-    how = ""
     if key == "auto":
         found = edge_is_flat(raw, w, h, tol)
-        key = found if found is not None else None
-        how = "flat key %d,%d,%d" % key if key is not None else "smooth gradient"
-    else:
-        how = "flat key %d,%d,%d" % key
+        key = found
     if key is not None:
+        how = "flat key %d,%d,%d" % key
         gone = cut_flat(raw, w, h, key, tol)
     else:
-        gone = cut_gradient(raw, w, h, (tol, tol, tol), holes)
+        how = "smooth gradient"
+        gone = cut_gradient(raw, w, h, tol, holes)
     boxes = find_views(gone, w, h, 4)
     report = build_views(sheet, gone, boxes, names, Path(out))
     report["source"] = Path(sheet_path).name
