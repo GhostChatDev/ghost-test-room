@@ -1,0 +1,6 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["test"],
+	"says": "2D action from the side: heroes as numbers, blows with weight, foes that warn, bosses as data, freeze, shake, camera."
+}
