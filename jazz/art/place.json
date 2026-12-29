@@ -1,0 +1,196 @@
+{
+	"picture": [
+		480,
+		270
+	],
+	"size": [
+		1440,
+		576
+	],
+	"ramps": {
+		"air": [
+			"#0b1020",
+			"#141c34",
+			"#1d2f4b",
+			"#294661",
+			"#3a6077",
+			"#558089",
+			"#7ba39a",
+			"#a9c4a6",
+			"#d9dfb6",
+			"#fbf3cf"
+		],
+		"sun": [
+			"#7a2f3c",
+			"#c4543f",
+			"#f08c48",
+			"#ffc566",
+			"#ffe9a6",
+			"#fffbe6"
+		],
+		"cloth": [
+			"#241634",
+			"#45264c",
+			"#6e3c5e",
+			"#9c5c6c",
+			"#c98a80"
+		]
+	},
+	"light": {
+		"pivot": [
+			380,
+			-1443.28
+		],
+		"long": 1600.0,
+		"turn": 4.0,
+		"depth": 0.12,
+		"rings": [
+			50,
+			104,
+			190,
+			330
+		],
+		"cell": [
+			8,
+			4
+		],
+		"rays": [
+			[
+				-62,
+				5
+			],
+			[
+				-38,
+				6
+			],
+			[
+				-10,
+				4
+			],
+			[
+				22,
+				6
+			],
+			[
+				50,
+				5
+			]
+		],
+		"ray": [
+			60,
+			380
+		]
+	},
+	"layers": [
+		{
+			"name": "sky",
+			"depth": 0.08,
+			"low": -1
+		},
+		{
+			"name": "sun",
+			"depth": 0.12,
+			"light": [
+				-26,
+				-26,
+				52,
+				52
+			]
+		},
+		{
+			"name": "hills",
+			"depth": 0.2
+		},
+		{
+			"name": "arcade",
+			"depth": 0.5
+		},
+		{
+			"name": "things",
+			"depth": 1.0,
+			"top": 6,
+			"hang": [
+				{
+					"at": [
+						900.0,
+						288.0
+					],
+					"kind": "lamp",
+					"long": 62
+				},
+				{
+					"at": [
+						1188.0,
+						288.0
+					],
+					"kind": "lamp",
+					"long": 62
+				},
+				{
+					"at": [
+						300.0,
+						340.0
+					],
+					"kind": "lamp",
+					"long": 62
+				},
+				{
+					"at": [
+						804.0,
+						288.0
+					],
+					"kind": "cloth",
+					"long": 84,
+					"tones": [
+						"cloth 2",
+						"cloth 1",
+						"cloth 3",
+						"cloth 2",
+						"cloth 1",
+						"cloth 3",
+						"cloth 2"
+					]
+				},
+				{
+					"at": [
+						1092.0,
+						288.0
+					],
+					"kind": "cloth",
+					"long": 84,
+					"tones": [
+						"cloth 2",
+						"cloth 1",
+						"cloth 3",
+						"cloth 2",
+						"cloth 1",
+						"cloth 3",
+						"cloth 2"
+					]
+				}
+			]
+		},
+		{
+			"name": "motes",
+			"dust": 90,
+			"to": 528
+		},
+		{
+			"name": "heroes",
+			"actors": true
+		},
+		{
+			"name": "wet",
+			"water": [
+				528,
+				12
+			],
+			"squeeze": 3.0
+		},
+		{
+			"name": "grass",
+			"depth": 1.3,
+			"takes": []
+		}
+	]
+}

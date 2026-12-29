@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "godot": { "command": "node", "args": ["tools/godot/server.mjs"], "timeout": 900000 }
+  }
+}
