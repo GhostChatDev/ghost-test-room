@@ -2,15 +2,38 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Jazz</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0a0a14; overflow: hidden; }
-  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  html, body { margin: 0; height: 100%; background: #0c0d18; overflow: hidden; touch-action: none; }
+  #canvas { display: block; width: 100%; height: 100%; outline: none; }
+  #status { position: fixed; inset: 0; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; gap: 12px;
+            color: #e8e8f0; font: 16px/1.4 system-ui, sans-serif; text-align: center; }
+  #status-progress { width: min(320px, 60vw); }
+  #status-notice { max-width: 34ch; }
 </style>
 </head>
 <body>
 <canvas id="canvas"></canvas>
+<div id="status"><progress id="status-progress"></progress><div id="status-notice"></div></div>
 <script src="jazz/build/index.js"></script>
+<script>
+const engine = new Engine({
+  canvas: document.getElementById('canvas'),
+  executable: 'jazz/build/index',
+  canvasResizePolicy: 2,
+  fileSizes: { 'jazz/build/index.pck': 9634380, 'jazz/build/index.wasm': 26612748 },
+  focusCanvas: true,
+});
+const overlay = document.getElementById('status');
+const bar = document.getElementById('status-progress');
+engine.startGame({ onProgress: (now, all) => { if (now > 0 && all > 0) { bar.value = now; bar.max = all; } } })
+  .then(() => overlay.remove())
+  .catch((err) => {
+    document.getElementById('status-notice').textContent = err && err.message ? err.message : String(err);
+    console.error(err);
+  });
+</script>
 </body>
 </html>
