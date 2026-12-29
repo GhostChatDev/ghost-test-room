@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jazz — Gate 2 Gray Box</title>
 <style>
   :root {
@@ -100,7 +100,7 @@
   <header id="topbar">
     <div id="hud-title">JAZZ · <span>GATE 2</span> · GRAY BOX</div>
     <div class="top-actions">
-      <button id="btn-sound" type="button" aria-label="Toggle sound" aria-pressed="true">Sound On</button>
+      <button id="btn-sound" type="button" aria-label="Sound On, toggle sound" aria-pressed="true">Sound On</button>
       <button id="btn-pause" type="button" aria-label="Pause game" hidden>Pause</button>
       <button id="btn-restart" type="button" aria-label="Restart fight">Restart</button>
     </div>
@@ -153,7 +153,7 @@
     </div>
     <div class="pad-group right">
       <button class="pad-btn" type="button" data-act="jump" aria-label="Jump">Jump</button>
-      <button class="pad-btn attack-btn" type="button" data-act="attack" aria-label="Attack">Cut</button>
+      <button class="pad-btn attack-btn" type="button" data-act="attack" aria-label="Cut (attack)">Cut</button>
       <button class="pad-btn parry-btn" type="button" data-act="parry" aria-label="Parry">Parry</button>
     </div>
   </div>
@@ -1016,6 +1016,7 @@
   function toggleSound() {
     sound.on = !sound.on;
     btnSound.textContent = sound.on ? 'Sound On' : 'Sound Off';
+    btnSound.setAttribute('aria-label', sound.on ? 'Sound On, toggle sound' : 'Sound Off, toggle sound');
     btnSound.setAttribute('aria-pressed', String(sound.on));
     if (sound.on && mode === 'play') sound.unlock();
     if (!sound.on) sound.muteAll();

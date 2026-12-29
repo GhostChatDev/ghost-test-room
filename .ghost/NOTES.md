@@ -12,10 +12,10 @@ jazz game exists in this repo made by studio.gd; GAME.md filled with look 9, mot
 - Make jazz game with studio.gd -- new
 - Fill in GAME.md (gate 2, look 9, motion 7)
 - Make the web build runnable on a phone (Pages)
+- Commit jazz files + web page, CI green
 
 ## Left
 
-- Commit jazz files + web page, CI green (in progress: its work so far is in this save, not checked yet)
 - Publish web build, give the link
 
 ## Decisions
@@ -26,6 +26,7 @@ jazz game exists in this repo made by studio.gd; GAME.md filled with look 9, mot
 
 ## Files touched
 
+- ghost-checks.json
 - index.html
 - jazz/art/place_arcade.png
 - jazz/art/place_grass.png
@@ -37,4 +38,10 @@ jazz game exists in this repo made by studio.gd; GAME.md filled with look 9, mot
 - jazz/project.godot
 - jazz/studio.json
 
-<!-- Ghost Code wrote: 21b8f8,fee514,3b88cb,ade493,26c3ab,06120e,2448bf,280b44,4e0d69,888542,4fe3ce,fb9d30,6c303c,d6e86c,d49e34,37a4ec,4ed845,a90419,75f87a,b3e6e9,29b537,949f17,1bb32f,35c8dc,edeef4,73a4c8,180ba2 -->
+## Lessons
+
+Tasks: 1 · task 81ec41ff
+
+- [guess] The checks failed with "Error" and went green after a change in index.html. | id=93a2ae9c | kind=fix | cmd=github-checks | sig=e42911ca | files=index.html | made=1 | used=1
+
+<!-- Ghost Code wrote: 21b8f8,fee514,3b88cb,ade493,26c3ab,06120e,2448bf,280b44,4e0d69,ea46cc,888542,fb9d30,6c303c,d6e86c,d49e34,37a4ec,4ed845,c8c73a,a90419,75f87a,b3e6e9,29b537,949f17,1bb32f,35c8dc,edeef4,73a4c8,180ba2,8cb100,f11bbe,dd40e9 -->
