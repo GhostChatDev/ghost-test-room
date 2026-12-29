@@ -1,0 +1,9 @@
+{
+	"bpm": 120,
+	"beats_per_bar": 4,
+	"phases": [
+		{"from": 1.0, "warn": 2.0, "bars": [[[3, "blow"]], [[3, "blow"]], [[3, "stomp"]], [[3, "blow"]]]},
+		{"from": 0.66, "warn": 1.5, "bars": [[[2, "blow"], [4, "blow"]], [[3, "stomp"]], [[2, "sweep"], [4, "blow"]], [[3, "stomp"]]]},
+		{"from": 0.33, "warn": 1.0, "bars": [[[1, "blow"], [2.5, "blow"], [4, "blow"]], [[2, "stomp"], [4, "sweep"]], [[1.5, "blow"], [3, "sweep"], [4.5, "blow"]], [[3, "stomp"]]]}
+	]
+}
