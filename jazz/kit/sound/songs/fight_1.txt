@@ -1,0 +1,30 @@
+# Fight theme one: E minor, fast rock, a riff under a call that climbs.
+title Steel Thunder
+bpm 156
+echo 0.5 0.26
+
+A p1 @lead v14 o5 l8 | e4. d e g4 e | b4. a g f+ e4 | g4. f+ e d c4 | d2 f+4 a4 |
+A p2 @crunch v14 o3 l8 | {eb}4. {eb}4. {eb}4 | {eb}4. {eb}4 {eb} {g>d<}4 | {cg}4. {cg}4. {cg}4 | {da}4. {da}4 {da} {da}4 |
+A w @bass o2 l8 | [e e >e< e]2 | e e >e< e g g >g< g | [c c >c< c]2 | [d d >d< d]2 |
+A n l8 | y4 [h]6 | [h]8 | [h]8 | [h]7 o |
+A d l8 | k r s k r k s r | k r s k r k s s16 s16 | k r s k r k s r | k r s k k k s s |
+
+B p1 @lead v14 o5 l8 | e4. d e g4 e | b4. >c< b a g4 | e4 g4 >c4 <b4 | a2. r4 |
+B p2 @crunch v14 o3 l8 | {eb}4. {eb}4. {eb}4 | {eb}4. {eb}4 {eb} {g>d<}4 | {cg}4. {cg}4. {cg}4 | {da}4. {da}4 {da} {da}4 |
+B w @bass o2 l8 | [e e >e< e]2 | e e >e< e g g >g< g | [c c >c< c]2 | d d >d< d d c <b a> |
+B n l8 | [h]8 | [h]8 | [h]8 | [h]4 o4 o4 |
+B d l8 | k r s k r k s r | k r s k r k s s16 s16 | k r s k r k s r | k r s k [s16 s16 m]2 |
+
+C p1 @lead v14 o5 l8 | >c4. <b g e g4 | a4. g f+ d f+4 | b4. a g e g4 | >d4. <b g b >d4< | >e4. d c <g >c4< | >d4. c <a f+ a4 | b2 >d+2< | b2. r4 |
+C p2 @stab v14 o4 l8 | [r {ceg}]4 | [r {df+a}]4 | [r {egb}]4 | [r {gb>d<}]4 | [r {ceg}]4 | [r {df+a}]4 | [r {<b>d+f+}]4 | {<b>d+f+} {<b>d+f+} r {<b>d+f+} r {<b>d+f+a} {<b>d+f+a}4 |
+C w @bass o2 l8 | [c c g c]2 | [d d a d]2 | [e e b e]2 | g g >d< g g f+ e d | [c c g c]2 | [d d a d]2 | <[b b >f+< b]2 > | <b b r b r b >d+ f+ |
+C n l8 | y4 [h]6 | [o4]4 | [o4]4 | [o4]4 | y4 [h]6 | [o4]4 | [o4]4 | [h]8 |
+C d l8 | [k r s r]2 | k k s r k r s r | [k r s r]2 | k k s r k r s s | [k r s r]2 | k k s r k r s r | [k s]4 | k k r k r [s16]6 |
+
+D p1 @lead v13 o5 l16 | e g b g e g b g e g a b a g e d | d f+ a f+ d f+ a f+ d f+ g a g f+ d c+ | c e g e c e g e c e g b g e c <b> | <b> d+ f+ d+ <b> d+ f+ d+ b a f+ d+ f+ d+ <b> d+ |
+D p2 @crunch v14 o3 l8 | {eb} r {eb} r {eb} {eb} r {eb} | {da} r {da} r {da} {da} r {da} | {cg} r {cg} r {cg} {cg} r {cg} | {<b>f+} r {<b>f+} r {<b>f+}4 {<b>f+}4 |
+D w @bass o2 l16 | [e e >e< e]4 | [d d >d< d]4 | [c c >c< c]4 | <[b b >b< b]4 > |
+D n l8 | y4 [h]6 | [h]8 | [h]8 | [h]8 |
+D d l8 | k k s k k k s k | k k s k k k s k | k k s k k k s k | k k s s [s16]4 m t |
+
+play A B C D

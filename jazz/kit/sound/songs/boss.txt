@@ -1,0 +1,30 @@
+# Boss: E with the flat second and the flat fifth, chords that climb by half notes, then a dark hymn.
+title Iron Crown
+bpm 174
+echo 0.5 0.2
+
+A p1 @growl v14 o4 l8 | e r e f e r b- a | g+4 e2 f4 | e r e f e r b- a | b-4 >d4 c4 <b-4 |
+A p2 @crunch v14 o3 l8 | {eb} {eb} r {eb} r {eb} {f>c<}4 | {eb} {eb} r {eb} r {eb} {f>c<}4 | {eb} {eb} r {eb} r {eb} {f>c<}4 | {g>d<}4 {g>d<}4 {f>c<}4 {f>c<}4 |
+A w @bass o2 l16 | [e8 e e]3 [f]4 | [e8 e e]3 [f]4 | [e8 e e]3 [f]4 | [g8 g g]2 [f8 f f]2 |
+A n l8 | y4 [h]6 | [h]8 | [h]8 | [h]4 o4 o4 |
+A d l16 | [k8 k k s8 k k]2 | [k8 k k s8 k k]2 | [k8 k k s8 k k]2 | k8 k k s8 k k s8 s s s s s s |
+
+B p1 @growl v14 o4 l8 | e r e f e r b- a | g+4 e2 f4 | >e r e f e r <b- a | g+4 b4 >d4 f4< |
+B p2 @crunch v14 o3 l8 | {eb} {eb} r {eb} r {eb} {f>c<}4 | {eb} {eb} r {eb} r {eb} {f>c<}4 | {eb} {eb} r {eb} r {eb} {f>c<}4 | {eg+b} r {eg+b} r {eg+b>d<}4 {eg+b>d<}4 |
+B w @bass o2 l16 | [e8 e e]3 [f]4 | [e8 e e]3 [f]4 | [e8 e e]3 [f]4 | [e e >e< e]4 |
+B n l8 | [h]8 | [h]8 | [h]8 | [h]8 |
+B d l16 | [k8 k k s8 k k]2 | [k8 k k s8 k k]2 | [k8 k k s8 k k]2 | k8 s8 k8 s8 m m m m t t t t |
+
+C p1 @lead v13 o5 l16 | [e g b- >c+< b- g]2 e g b- g | [f a- b >d< b a-]2 f a- b a- | [f+ a >c e- c< a]2 f+ a >c< a | [g b- >c+ e c+< b-]2 g b- >c+< b- |
+C p2 @stab v14 o4 l8 | [{egb-} r r]2 {egb-}4 | [{fa-b} r r]2 {fa-b}4 | [{f+a>c<} r r]2 {f+a>c<}4 | [{gb->c+<}]8 |
+C w @bass o2 l8 | [e >e<]4 | [f >f<]4 | [f+ >f+<]4 | [g16 g16 >g<]4 |
+C n l8 | y4 [h]6 | [h]8 | [h]8 | [h16]16 |
+C d l8 | k r r k r r s r | k r r k r r s r | k r r k r r s r | [s16]16 |
+
+D p1 @brass v15 o5 l8 | >c4. <b a4 e4 | a4. g f4 c4 | f4. e d4 a4 | g+2 b2 | >e4. d c4 <a4 | >c4. <b- a4 f4 | >d4. c <a4 f4 | b2 g+4 r4 |
+D p2 @pad v14 o4 l4 | {a>ce<}2 {a>ce<}2 | {fa>c<}2 {fa>c<}2 | {dfa}2 {dfa}2 | {eg+b}2 {eg+b>d<}2 | {a>ce<}2 {a>ce<}2 | {fa>c<}2 {fa>c<}2 | {dfa}2 {dfa}2 | {eg+b}2 {eg+b>d<}2 |
+D w @bass o2 l8 | <[a a16 a16]4 > | [f f16 f16]4 | [d d16 d16]4 | [e e16 e16]4 | <[a a16 a16]4 > | [f f16 f16]4 | [d d16 d16]4 | e e e e f f d+ d+ |
+D n l8 | y4 [h]6 | [h]8 | [h]8 | [h]8 | y4 [h]6 | [h]8 | [h]8 | [h]8 |
+D d l8 | [k k s k]2 | [k k s k]2 | [k k s k]2 | k k s k s s s s | [k k s k]2 | [k k s k]2 | [k k s k]2 | k s k s [s16]8 |
+
+play A B C D

@@ -1,0 +1,31 @@
+# Fight theme two: A minor funk, slap bass, half notes of the east at the end of every line.
+title Night Market Duel
+bpm 132
+echo 0.75 0.3
+voice wire lead duty=0.18 glide=0.05 sustain=0.5
+
+A p1 @wire v14 o5 l16 | e8. d c8 <a8 r8 a8 >c8 d8 | e4. d8 e8 g8 e4 | f8. e c8 <a8 r8 a8 >c8 e8 | g+4. f8 e4 d8 <b8> |
+A p2 @stab v14 o4 l16 | r4 {a>ce<}8 r8 r8 {a>ce<}8 r4 | r4 {a>ce<}8 r8 r8 {a>ce<}8 {gb>e<}8 r8 | r4 {fa>c<}8 r8 r8 {fa>c<}8 r4 | r4 {eg+b}8 r8 r8 {eg+b}8 {eg+b>d<}4 |
+A w @slap o2 l16 | [a8 r a r >a< r a r8 g8 a8 >c8<]2 | f8 r f r >f< r f r8 e8 f8 a8 | e8 r e r >e< r e r8 g+8 b8 >d8< |
+A n l16 | [h h h h]4 | [h h h h]3 o8 h h | [h h h h]4 | [h h h h]3 o8 h h |
+A d l16 | k8 r k s8 r k r k k8 s8 r8 | k8 r k s8 r k r k k8 s8 r s | k8 r k s8 r k r k k8 s8 r8 | k8 r k s8 r k r k k8 s s s s |
+
+B p1 @wire v14 o5 l16 | e8. d c8 <a8 r8 a8 >c8 d8 | e4. g8 a8 g8 e4 | f8. g a8 g8 f8 e8 d8 c8 | <b2 >e4 r4 |
+B p2 @stab v14 o4 l16 | r4 {a>ce<}8 r8 r8 {a>ce<}8 r4 | r4 {a>ce<}8 r8 r8 {a>ce<}8 {gb>e<}8 r8 | r4 {fa>c<}8 r8 r8 {fa>c<}8 r4 | r4 {eg+b}8 r8 {eg+b}8 {eg+b}8 {eg+b>d<}4 |
+B w @slap o2 l16 | [a8 r a r >a< r a r8 g8 a8 >c8<]2 | f8 r f r >f< r f r8 e8 f8 a8 | e8 r e r >e< r e e8 e8 g+8 b8 |
+B n l16 | [h h h h]4 | [h h h h]3 o8 h h | [h h h h]4 | [h h h h]2 o4 o4 |
+B d l16 | k8 r k s8 r k r k k8 s8 r8 | k8 r k s8 r k r k k8 s8 r s | k8 r k s8 r k r k k8 s8 r8 | k8 r k s8 r k s8 m8 s t s t |
+
+C p1 @brass v14 o5 l8 | f4 a4 >d4. c< | >c4 <a4 e4. d | c f a >c< a g f e | g+2 b4 >d4< |
+C p2 @pad v13 o4 | {dfa}2. {dfa}4 | {ea>c<}2. {ea>c<}4 | {cfa}2. {cfa}4 | {eg+b}2 {eg+b>d<}2 |
+C w @slap o2 l16 | d8 r d r >d< r d r8 c8 d8 f8 | <a8 r a r >a< r <a r8 g8 a8 >c8 | f8 r f r >f< r f r8 e8 f8 a8 | e8 e8 r e r8 e8 g+8 b8 e8 |
+C n l8 | y4 h h [h]4 | [h h h o]2 | [h h h o]2 | [h]8 |
+C d l8 | k4 s k r k s r | k4 s k r k s r | k4 s k r k s r | k k s k [s16]8 |
+
+D p1 @flute v15 o5 l8 | e2 f4 e4 | d4 c4 <b4 >c4 | d4. c <b a g+ f | e2. r4> |
+D p2 @pluck v13 o4 l16 | [a >c e c<]4 | [a >c e c<]4 | [f a >d< a]4 | [e g+ b g+]4 |
+D w @slap o2 l8 | a4 r a r4 g a | a4 r a r4 >c d< | d4 r d r4 f a | e4 r e e f g+ b |
+D n l16 | r1 | r8 h h r8 h h r8 h h r8 h h | [h h h h]4 | [h h h h]4 |
+D d l8 | k4 r4 k k c4 | k4 r4 k k c4 | k k c4 k k c4 | k k c k [s16]4 [t16]4 |
+
+play A B C D
