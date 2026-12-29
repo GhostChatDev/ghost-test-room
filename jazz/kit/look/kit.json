@@ -1,0 +1,7 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["test"],
+	"says": "Films any move of any body: pictures, shapes, paths, a clip with sound and measured numbers, so motion can be judged by who can't see it.",
+	"long": ["test_look_measure"]
+}
