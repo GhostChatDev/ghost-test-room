@@ -1,0 +1,55 @@
+{
+	"godot": "4.7",
+	"kind": "jazz",
+	"kits": {
+		"action": {
+			"sha256": "04acc79b420e0ced8781cc5edbf7822829e783b4b3928d5d0d056ab2d1e0534c",
+			"version": "1.0.0"
+		},
+		"draw": {
+			"sha256": "b1171d41b6569a6ee959f1774e1bafdd9d91d1e60ef56f8152b97dd3cbbe5b9a",
+			"version": "1.0.0"
+		},
+		"feel": {
+			"sha256": "769217bd15007cba701841767b573959092dd2710fb57335e0c744fb487f3a3e",
+			"version": "1.0.0"
+		},
+		"look": {
+			"sha256": "0e91632a7b8e9bd37603fc32a24af72f5c9ef8abede241edb0f5c2b69de7731b",
+			"version": "1.0.0"
+		},
+		"sound": {
+			"sha256": "397a2de87a4515cbb45e8a9729acd8c50d9188b4e1f0479453f69680c5eec0c6",
+			"version": "1.1.1"
+		},
+		"sprite": {
+			"sha256": "1fb7055895c7291e0c81762079db2b732eee00e7a7beb73a85fccae91b003dad",
+			"version": "1.0.0"
+		},
+		"stage": {
+			"sha256": "2e65371204566001c3481a2e5b0b8ebfde47b622d8f1afecf9284eaf83d3ecd0",
+			"version": "1.0.0"
+		},
+		"test": {
+			"sha256": "db7ed8daf63239f113c8b5907404ca696a609485c5591125fc9716a138a251a6",
+			"version": "1.0.0"
+		},
+		"touch": {
+			"sha256": "0017e9ce75ebe0ddb4fe103150f37b237995f00827a9df78f3b43db6f1bdf876",
+			"version": "1.0.1"
+		}
+	},
+	"long": [
+		"test_cheats",
+		"test_play",
+		"test_rules",
+		"test_draw_bake",
+		"test_fx_layers",
+		"test_look_measure",
+		"test_layers",
+		"test_scene"
+	],
+	"slow": [
+		"test_look_film"
+	]
+}
