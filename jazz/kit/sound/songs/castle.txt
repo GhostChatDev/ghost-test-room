@@ -1,0 +1,19 @@
+# Castle: C minor, a strict old dance for harpsichord and organ.
+title Candles Below
+bpm 122
+echo 0.5 0.3
+
+A p1 @harpsi v14 o5 l16 | c e- g e- c e- g e- >c< g e- g >c< g e- g | c f a- f c f a- f >c< a- f a- >c< a- f a- | <b-> d f d <b-> d f d b- f d f b- f d f | <b-> e- g e- <b-> e- g e- b- g e- g b- g e- g |
+A p1 | c e- a- e- c e- a- e- >c< a- e- a- >c< a- e- a- | d f a- f d f a- f >d< a- f a- >d< a- f a- | <b> d g d <b> d g d b g d g b g d g | g f e- d g f e- d f e- d c <b>d g b |
+A p2 @organ v15 o4 l4 | g2 >c2< | a-2 f a- | b-2 d f | g2. f8 e-8 | a-4. g8 e- c | d f a- g8 f8 | g2 b2 | g2. r4 |
+A w @tuba o2 l4 | c >c< g e- | f >f< c <a-> | <b- >b-< f d | e- >e-< b- g | <a- >a-< e- c | d >d< a- f | <g >g< d <b | g a- b >d |
+A n l8 | r1 | r1 | r1 | r1 | [r h]4 | [r h]4 | [r h]4 | [r h]4 |
+A d l8 | k2 k2 | k2 k2 | k2 k2 | k2 k2 | k4 c4 k4 c4 | k4 c4 k4 c4 | k4 c4 k4 c4 | k4 c4 k [s16]6 |
+
+B p1 @lead v14 o5 l8 | >c4. <b > c4 <g4 | a-4. g f4 >c4< | b-4. a- g f4 d | e-2 g4 b-4 | >c4. <b- a-4 e-4 | f4. e- d4 a-4 | g4 f+ g a b >d4< | >c2. r4< |
+B p2 @harpsi v12 o4 l16 | [c e- g e-]4 | [c f a- f]4 | [<b-> d f d]4 | [<b-> e- g e-]4 | [c e- a- e-]4 | [d f a- f]4 | [<b> d g d]4 | c e- g >c< g e- c e- g f e- d c4 |
+B w @tuba o2 l8 | c c >c< c g c e- g | f f >f< f c f a- >c< | <b- b- >b-< b- >f< b- >d f | e- e- >e-< e- b- e- g b- | <a- a- >a-< a- >e-< a- >c e- | d d >d< d a- d f a- | <g g >g< g >d< g b >d | c c >c< c g c <b- g> |
+B n l8 | y4 [h]6 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h h o h]2 | [h16]16 |
+B d l8 | [k k s k]2 | [k k s k]2 | [k k s k]2 | k k s k k s s s | [k k s k]2 | [k k s k]2 | [k k s k]2 | k4 s4 k s s16 s16 s |
+
+play A B

@@ -1,0 +1,13 @@
+.godot/
+build/*
+!build/.gdignore
+shots/*
+!shots/.gdignore
+*.tmp
+.DS_Store
+# A key for apps (tools/apps/games.mjs key) stays with you: whoever has it can send updates in your name.
+*.pem
+*.p12
+*.keystore
+*.jks
+!tools/apps/games/test-key.pem

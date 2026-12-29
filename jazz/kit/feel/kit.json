@@ -1,0 +1,7 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["action", "test"],
+	"says": "What makes moves felt, in one line for any hero: blade light, after-images, contact, dust, squash, live cloth and hair, wind, camera, rumble.",
+	"long": ["test_fx_layers"]
+}

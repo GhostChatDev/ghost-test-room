@@ -1,0 +1,5 @@
+{
+  "servers": {
+    "godot": { "type": "stdio", "command": "node", "args": ["tools/godot/server.mjs"], "cwd": "${workspaceFolder}" }
+  }
+}

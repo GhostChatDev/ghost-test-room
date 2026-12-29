@@ -1,0 +1,30 @@
+# Run-and-gun stage: C minor march at full gallop.
+title Rust Rails
+bpm 164
+echo 0.5 0.22
+
+A p1 @brass v14 o4 l8 | g4 >c4. d e- f | g2 e-4 c4 | a-4. g f e- c e- | d2 <b4 >d4 |
+A p2 @crunch v13 o3 l8 | {cg} r r {cg} r r {cg}4 | {cg} r r {cg} r r {cg}4 | {<a->e-} r r {<a->e-} r r {<a->e-}4 | {<g>d} r r {<g>d} r {<g>d} {<g>d}4 |
+A w @bass o2 l16 | [c8 c c]4 | [c8 c c]4 | <[a-8 a- a-]4 | [g8 g g]4 |
+A n l8 | y4 [h]6 | [h h h o]2 | [h h h o]2 | [h h h o]2 |
+A d l16 | [k8 s s s8 k8 k8 s s s8 s8]3 | k8 s s s8 k8 [s s s s]2 |
+
+B p1 @brass v14 o4 l8 | g4 >c4. d e- f | g2 >c2< | >c4. <b- a- g f a- | g2. r4 |
+B p2 @crunch v13 o3 l8 | {cg} r r {cg} r r {cg}4 | {cg} r r {cg} r r {cg}4 | {<a->e-} r r {<a->e-} r r {<a->e-}4 | {<g>d} r r {<g>d} r {<g>d} {<g>d}4 |
+B w @bass o2 l16 | [c8 c c]4 | [c8 c c]4 | <[a-8 a- a-]4 | g8 g g g8 g g a-8 a- a- b8 b b |
+B n l8 | [h h h o]2 | [h h h o]2 | [h h h o]2 | [h h h o]2 |
+B d l16 | [k8 s s s8 k8 k8 s s s8 s8]3 | k8 s s s8 k8 m m m m t t t t |
+
+C p1 @lead v14 o5 l8 | a-4 a- g f4 >c4< | g4 g f e-4 c4 | f4 f e- d4 b-4 | g4. f e-4 g4 | a-4 a- b- >c4 <a-4 | g4 g a- b-4 g4 | a-4 f4 d4 f4 | g2 <b4 >d4 |
+C p2 @stab v14 o4 l8 | [r {fa->c<}]4 | [r {ce-g}]4 | [r {<b->df}]4 | [r {<b->e-g}]4 | [r {fa->c<}]4 | [r {<b->e-g}]4 | [r {dfa-}]4 | {<gb>d} {<gb>d} r {<gb>d} r {<gb>d} {<gb>df}4 |
+C w @bass o2 l8 | f >f< c >f< f >f< c >f< | c >c< g >c< c >c< g >c< | <b- >b-< f >b-< b- >b-< f >b-< | e- >e-< b- >e-< e- >e-< b- >e-< | f >f< c >f< f >f< c >f< | e- >e-< b- >e-< e- >e-< b- >e-< | d >d< a- >d< d >d< a- >d< | <[g16]16 > |
+C n l8 | y4 [h]6 | [h]8 | [h]8 | [h]8 | y4 [h]6 | [h]8 | [h]8 | [h]8 |
+C d l8 | [k s]4 | [k s]3 k s16 s16 | [k s]4 | [k s]3 s s | [k s]4 | [k s]3 k s16 s16 | [k s]4 | k k r k [s16]8 |
+
+D p1 @lead v13 o5 l16 | [c <g> c e-]4 | [d <a-> d f]4 | [e- c e- g]4 | [f d f a-]2 [g d g b]2 |
+D p2 @crunch v13 o3 l8 | {cg}2 r {cg} {cg}4 | {<b->f}2 r {<b->f} {<b->f}4 | {<a->e-}2 r {<a->e-} {<a->e-}4 | {<g>d}2 {<g>d} {<g>d} {<g>d}4 |
+D w @bass o2 l8 | c4. c r c c4 | <b-4. b- r b- b-4 | a-4. a- r a- a-4 | [g16]16 > |
+D n l8 | y2 h h h h | [h]8 | [h]8 | [h16]16 |
+D d l8 | k4. k r4 s4 | k4. k r4 s4 | k4 s4 k4 s4 | [s16]8 [s16]4 [m16]4 |
+
+play A B C D

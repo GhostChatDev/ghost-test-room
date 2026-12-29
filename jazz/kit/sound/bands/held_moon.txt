@@ -1,0 +1,83 @@
+# The Held Moon: D minor, 32 bars, for SndBand. A clock ticks, a low organ holds bare fifths, a wire sings; the fight adds bass, drums
+# and a high part; after the signature blow the organ has its thirds at last and a bell sings.
+# The motif is a pendulum: a small swing (D F E), a wide one (E up to C), the moon hangs (B flat), and lets go (A).
+#   bars  1-8   three swings, each a step wider: C, D, E. The answer is the same shape upside down.
+#   bars  9-16  the same over a falling bass; bar 13 lands on E flat major, where nobody expects it. Home is F, not D.
+#   bars 17-24  short, long, short against the tick, three times lower and lower; then the motif at half speed: time slows down.
+#   bars 25-32  the clock is wound: one swing in every bar, half a note higher each time, bass F+ G G+ A under tops C D E- E;
+#               bar 29 has the one highest note of all, F. Then the answer, and home.
+title The Held Moon
+bpm 120
+echo 0.75 0.26
+
+voice wire bright=0.42 decay=2.4 ring=0.5
+voice string wire bright=0.7 decay=5 ring=0.12
+voice glass harpsi vol=0.8 lp=5200
+voice horn brass vol=0.75 lp=3400
+voice low pipes attack=0.08 ring=0.24 release=0.22
+voice full pipes attack=0.10 ring=0.26 release=0.24
+voice drive bass drive=2.2
+voice toll bell decay=0.8 ring=2.4 release=1 whole=1
+voice last pipes attack=0.012 decay=1.0 ring=0.5 release=0.5
+
+layer tick  n     db=7 in=all
+layer organ o1    db=-1
+layer wire  p1    db=2
+layer bass  w     db=-5 from=0.30 full=0.45
+layer drums d h   db=-1 from=0.45 full=0.60
+layer high  p2    db=-1 from=0.70 full=0.85
+layer full  o2    in=after
+layer bell  b     db=-2 in=after
+mood after 17
+chords o2
+phrase @wire o4 l4 d e f g a >c d e f g a >d
+sting seen @string o3 l8 d a >d4
+sting won @bell o4 l8 a >d f a >d2
+shot finale F
+
+A p1 @wire v15 o4 l4 | d. f8 e >c< | b-2 a g | d. f8 e >d< | >c2< b- a | f. a8 g >e< | >d2 c+ <a | >d. <b-8 >c <e | f2 e2 |
+A o1 @low v12 o2 l2 | {da>da}1 | {dg>dg} {da>da} | {<b->fb->f}1 | {g>dg} {g>cg} | {<f>cf>c}1 | {<a>da>d} {<a>ea>e} | {<b->fb->f} {cg>cg} | {f>cf} {ea>e} |
+A o2 @full v12 o2 l2 | {da>fa>d}1 | {dg>db->d} {da>fa>d} | {<b->f>dfa}1 | {<g>g>db->c} {<g>g>db->d} | {<f>a>cfa}1 | {<a>a>deg} {<a>a>c+eg} | {<b->f>dfb-} {cg>ceb-} | {fa>dfa} {e>c+ega} |
+A w @drive v14 o2 l8 | d d16 d16 >d< d d d16 d16 >d< c | d d16 d16 >d< d d d16 d16 a c | <b- b-16 b-16 >b-< b- b- b-16 b-16 >b-< a> | <g g16 g16 >g< g g g16 g16 >d< g> | <f f16 f16 >f< f f f16 f16 >c< f> | <a a16 a16 >a< a a a16 a16 >e< a> | <b- b-16 b-16 >b-< b- >c c16 c16 >c< c | f f16 f16 >f< f e e16 e16 >e< c+ |
+A d l8 | [k k16 k16 s k k k s k]3 k k16 k16 s k k k s s16 s16 | [k k16 k16 s k k k s k]3 k k s k t16 t16 m16 m16 s s16 s16 |
+A h l16 | y4 [h h h8]3 | [[h h h8]4]6 | [h h h8]3 o8 h8 |
+A n l4 | [i u i u]8 |
+A p2 @glass v11 o5 l16 | [d <a> f <a> d <a> f a]2 | d <b-> g <b-> d <b-> g b- d <a> f <a> d <a> f a | [d <b-> f <b-> d <b-> f a]2 | d <b-> g <b-> c <b-> g b- d <b-> g <b-> d <b-> g b- | [c <a> f <a> c <a> f a]2 | d <a> e <a> d <a> e g c+ <a> e <a> c+ <a> e g | d <b-> f <b-> d <b-> f b- c <b-> e <g> c <b-> e g | d <a> f <a> d <a> f a c+ <a> e <a> c+ <a> e g |
+A b @bell v13 o5 l2 | d1 | b- a | d1 | >c< b- | f1 | >d< >c+< | >d< >c< | f e |
+
+B p1 @wire v15 o4 l4 | d. f8 e >c< | b-. a16 b-16 a g | d. f8 e >d< | >c. <b-16 >c16 <b- a | f. b-8 g >e-< | >d2 c+ <a | >d. <b-8 >c <e | f2 a >c< |
+B o1 @low v12 o2 l2 | {da>da}1 | {cg>cg}1 | {<b->fb->f}1 | {<a>fa>f}1 | {<e->b-e->b-}1 | {<e->b-e->b-} {<a>ea>e} | {<b->fb->f} {cg>cg} | {<f>cf>c}1 |
+B o2 @full v12 o2 l2 | {da>fa>d}1 | {cg>ceb-}1 | {<b->f>dfa}1 | {<a>f>cfa}1 | {<e->b->e-gb-}1 | {<e->b->dgb-} {<a>a>c+eg} | {<b->f>dfb-} {cg>ceb-} | {<f>a>cfa}1 |
+B w @drive v14 o2 l8 | d d16 d16 >d< d d d16 d16 >d< d | c c16 c16 >c< c c c16 c16 g c | <b- b-16 b-16 >b-< b- b- b-16 b-16 >b-< b-> | <a a16 a16 >a< a a a16 a16 >f< a> | <e- e-16 e-16 >e-< e- e- e-16 e-16 b- >e-> | <<e- e-16 e-16 >e-< b-> <a a16 a16 >e< a> | <b- b-16 b-16 >b-< b- >c c16 c16 >c< c | <f f16 f16 >f< f f f16 f16 >c d |
+B d l8 | [k k16 k16 s k k k s k]3 k k16 k16 s k k k s s16 s16 | k k16 k16 s k k s16 s16 s k | [k k16 k16 s k k k s k]2 | k k s16 s16 s t16 t16 t m16 m16 s |
+B h l16 | y4 [h h h8]3 | [[h h h8]4]3 | y4 [h h h8]3 | [[h h h8]4]2 | [h h h8]3 o8 h8 |
+B n l4 | [i u i u]8 |
+B p2 @glass v11 o5 l16 | [d <a> f <a> d <a> f a]2 | [c <b-> e <g> c <b-> e g]2 | [d <b-> f <b-> d <b-> f a]2 | [c <a> f <a> c <a> f a]2 | [e- <b-> g <b-> e- <b-> g b-]2 | d <b-> g <b-> d <b-> g b- c+ <a> e <a> c+ <a> e g | d <b-> f <b-> d <b-> f b- c <b-> e <g> c <b-> e g | [c <a> f <a> c <a> f a]2 |
+B b @bell v13 o5 l2 | d1 | b- a4 g4 | d1 | >c< b-4 a4 | g1 | >d< >c+< | >d< >c< | f. >c4< |
+
+C p1 @wire v15 o4 l4 | a >d2 c< | g >c2< b- | f b-2 a | e g b- a | d2 f2 | e2 >c2< | b-2. g | a2 a >c+< |
+C o1 @low v12 o2 l2 | {<b->fb->f}1 | {<a>fa>f}1 | {<g>dg>d}1 | {c+g>c+g}1 | {<b->fb->f}1 | {cg>cg}1 | {<g>dg>d}1 | {<a>da>d} {<a>ea>e} |
+C o2 @full v12 o2 l2 | {<b->f>dfa}1 | {<a>f>cf>c}1 | {<g>d>dfb-}1 | {c+g>c+ea}1 | {<b->f>dfb-}1 | {cg>ceg}1 | {<g>d>dgb-}1 | {<a>a>dea} {<a>a>c+eg} |
+C w @drive v14 o2 l8 | <b-4 r b- b- >f b- f | <a4 r a a >f a f | <g4 r g g >d g d | c+4 r c+ c+ g >c+< g | <b-2. b-4> | c2. c4 | <g2 g g >d d | <a a16 a16 >a< a a a16 a16 >e< a> |
+C d l8 | [k4 s k k k s4]3 | k4 s k k k s s16 s16 | k2. t4 | k2. t t | k4. t t4 m4 | k t16 t16 t t m m s s16 s16 |
+C h l8 | y4 h h h h h o | [h h h h h h h o]3 | r1 | r1 | r1 | r2 [h16]8 |
+C n l4 | [i u i u]8 |
+C p2 @horn v9 o5 l4 | a >d2 c< | g >c2< b- | f b-2 a | e g b- a | r1 | r1 | r1 | r2 @glass v11 l16 c+ <a> e <a> c+ <a> e g |
+C b @bell v14 o5 l4 | a >d2 c< | g >c2< b- | f b-2 a | e g b- a | d2 f2 | e2 >c2< | b-2. g | a1 |
+
+D p1 @wire v15 o4 l4 | d. f8 e >c< | d. f+8 e >d< | e-. g8 f >e-< | e. g+8 f+ >e< | >f2 e c+< | >d. <b-8 >c <e | f. g8 e c+ | d2. r |
+D o1 @low v12 o2 l2 | {da>da}1 | {f+>daf+>d}1 | {g>e-g>e-}1 | {g+>eg+>e}1 | {<a>da>d} {<a>ea>e} | {<b->fb->f} {cg>cg} | {<g>dg>d} {<a>ea>e} | {da>da}1 |
+D o2 @full v12 o2 l2 | {da>fa>d}1 | {f+a>dac}1 | {g>e-gb->e-}1 | {g+>deb>e}1 | {<a>a>dfa} {<a>a>c+eg} | {<b->f>dfb-} {cg>ceb-} | {<g>d>dfb-} {<a>a>c+eg} | {da>f+a>d}1 |
+D w @drive v15 o2 l8 | d d16 d16 >d< d d d16 d16 >d< d | f+ f+16 f+16 >f+< f+ f+ f+16 f+16 >d< f+ | g g16 g16 >g< g g g16 g16 >e-< g | g+ g+16 g+16 >g+< g+ g+ g+16 g+16 >e< g+ | a a16 a16 >a< a <a a16 a16 >a< a> | <b- b-16 b-16 >b-< b- >c c16 c16 >c< c | <g g16 g16 >g< g a a16 a16 >a< c+> | d4 d16 d16 d d4 r4 |
+D d l8 | [k k16 k16 s k k k s k]2 | [k k s k k k s k]2 | k k16 k16 s k [s16]8 | k k16 k16 s k k k s k | k k s k t16 t16 m16 m16 s s | k4 s16 s16 s k4 r4 |
+D h l16 | y4 [h h h8]3 | [[h h h8]4]3 | y4 [h h h8]3 | [[h h h8]4]2 | y4 r2. |
+D n l4 | [i u i u]8 |
+D p2 @horn v10 o5 l4 | @glass v11 l16 [d <a> f <a> d <a> f a]2 | @horn v10 l4 d. f+8 e >d< | e-. g8 f >e-< | e. g+8 f+ >e< | >f2 e c+< | >d. <b-8 >c <e | f. g8 e c+ | d2. r |
+D b @bell v13 o5 l2 | r >c< | r >d< | r >e-< | r >e< | >f e< | >d c< | f e | d1 |
+
+F b @toll v15 o4 l1 | {d>d} | r1 |
+F o2 @last v15 o2 l1 | {<d>da>df+a>d} | r1 |
+F d l1 | k | r1 |
+F h v15 l1 | y | r1 |
+
+play A B C D

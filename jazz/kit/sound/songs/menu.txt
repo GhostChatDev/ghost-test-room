@@ -1,0 +1,25 @@
+# Title and menus: D minor, cool and ready.
+title Neon Lobby
+bpm 118
+echo 0.75 0.34
+voice pick pluck duty=0.12 decay=7
+
+A p1 @lead v13 o5 l8 | a4. g f e d4 | f4. g f d <b-4> | g4. f e c e4 | e2. r4 |
+A p2 @pick v12 o4 l16 | d f a >d< a f d f a >d< a f d f a f | <b->d f b- f d <b->d f b- f d <b->d f d | c e g >c< g e c e g >c< g e c e g e | <a>c e a e c <a>c e a e c e a >c< a |
+A w @bass o2 l8 | d4. d r d a >d< | <b-4. b- r b- >f b- | c4. c r c g >c< | <a4. a r a >e g |
+A n l16 | [h r h h]4 | [h r h h]4 | [h r h h]4 | [h r h h]3 o8 r8 |
+A d l8 | k4 s4 k k s4 | k4 s4 r k s4 | k4 s4 k k s4 | k4 s4 r k s s |
+
+B p1 @lead v13 o5 l8 | a4. g f e d4 | f4. g a b- a4 | >c4. <b- a g f4 | a2. e4 |
+B p2 @pick v12 o4 l16 | d f a >d< a f d f a >d< a f d f a f | <b->d f b- f d <b->d f b- f d <b->d f d | c e g >c< g e c e g >c< g e c e g e | <a>c+ e a e c+ <a>c+ e a e c+ e a >c+< a |
+B w @bass o2 l8 | d4. d r d a >d< | <b-4. b- r b- >f b- | c4. c r c g >c< | <a4. a r a >e g |
+B n l16 | [h r h h]4 | [h r h h]4 | [h r h h]4 | [h r h h]3 o8 r8 |
+B d l8 | k4 s4 k k s4 | k4 s4 r k s4 | k4 s4 k k s4 | k4 s4 k s16 s16 s s |
+
+C p1 @soft v15 o5 l8 | b-4. a g d g4 | a4. g e c e4 | f4 a4 >d4. c< | a2 r8 f g a | b-4. a g d g4 | >c4. <b- g e g4 | a2^4. g | a2. r4 |
+C p2 @pad v12 o4 l4 | {gb->d<}2 {gb->d<}2 | {ceg}2 {ceg}2 | {dfa}2 {dfa}2 | {dfa}2 {dfa}2 | {gb->d<}2 {gb->d<}2 | {ceg}2 {ceg}2 | {dfa}2 {dfa}2 | {<a>c+e}2 {<a>c+eg}2 |
+C w @bass o2 l8 | g g4 g r g >d< g | c c4 c r c g c | d d4 d r d a d | d d4 d r c <b- a> | g g4 g r g >d< g | c c4 c r c g c | d d4 d r d a d | <a a4 a r a >c+ e |
+C n l8 | y2 h h h h | [h]6 o4 | [h]8 | [h]6 o4 | [h]8 | [h]6 o4 | [h]8 | [h]4 o4 o4 |
+C d l8 | k4 c4 r k c4 | k4 c4 k k c4 | k4 c4 r k c4 | k4 c4 k k c4 | k4 c4 r k c4 | k4 c4 k k c4 | k4 c4 r k c4 | k4 c4 [s16]4 m m |
+
+play A B C

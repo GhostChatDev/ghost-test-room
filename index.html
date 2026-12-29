@@ -1,0 +1,1109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jazz — Gate 2 Gray Box</title>
+<style>
+  :root {
+    --bg: #0c0d18;
+    --panel: #15192b;
+    --border: #2c3550;
+    --ink: #f4f0e0;
+    --muted: #b3bed4;
+    --accent: #ffd15c;
+    --danger: #ff6a4d;
+    --ok: #9aa0ac;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--ink);
+    font: 600 15px/1.4 system-ui, -apple-system, sans-serif;
+    overflow: hidden; touch-action: none; user-select: none;
+  }
+  #app {
+    display: grid; grid-template-rows: auto 1fr auto;
+    width: 100%; height: 100%; max-width: 1120px; margin: 0 auto;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 8px;
+  }
+  #topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; min-height: 44px; flex-wrap: wrap;
+  }
+  #hud-title { font-size: 14px; letter-spacing: 0.04em; color: var(--ink); }
+  #hud-title span { color: var(--accent); }
+  .top-actions { display: flex; align-items: center; gap: 6px; }
+  button {
+    font: 700 14px/1 system-ui, -apple-system, sans-serif;
+    color: var(--ink); background: var(--panel);
+    border: 2px solid var(--border); border-radius: 10px;
+    min-width: 48px; min-height: 44px; padding: 10px 14px;
+    cursor: pointer; touch-action: none;
+    transition: transform 90ms ease-out, background 120ms ease-out, border-color 120ms ease-out;
+  }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button:active, button.down { transform: scale(0.96); background: #26304f; border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0c0d18; border-color: var(--accent); }
+  button.primary:hover { background: #ffe2a0; }
+  button.primary:active { background: #e8b842; }
+  button.parry-btn { border-color: var(--accent); color: var(--accent); background: #1e2235; }
+  button.attack-btn { border-color: var(--danger); color: #ffd4cb; background: #261a24; }
+  #stage-wrap {
+    position: relative; width: 100%; height: 100%; min-height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    background: #0a0c16; border: 2px solid var(--border); border-radius: 12px;
+    overflow: hidden;
+  }
+  #canvas { display: block; width: 100%; height: 100%; object-fit: contain; touch-action: none; }
+  .overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+    padding: 16px; text-align: center;
+    background: rgba(12, 13, 24, 0.88);
+  }
+  .overlay[hidden] { display: none; }
+  .overlay h1 { margin: 0; font-size: clamp(22px, 5vw, 34px); letter-spacing: 0.05em; color: var(--accent); }
+  .overlay p { margin: 0; max-width: 44ch; font-weight: 500; font-size: 14px; color: var(--ink); }
+  .overlay .sub { color: var(--muted); font-size: 13px; }
+  .overlay .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; font-size: 12px; color: var(--muted); }
+  .legend b { color: var(--ink); }
+  #pad {
+    display: flex; align-items: stretch; justify-content: space-between;
+    gap: 10px; width: 100%;
+  }
+  #pad[hidden] { display: none; }
+  .pad-group { display: flex; gap: 8px; flex: 1; min-width: 0; }
+  .pad-group.left { justify-content: flex-start; }
+  .pad-group.right { justify-content: flex-end; }
+  .pad-btn {
+    min-width: 52px; min-height: 54px; padding: 8px 10px;
+    font-size: 13px; flex: 0 1 78px;
+  }
+  @media (max-width: 520px) {
+    #app { gap: 6px; padding: 6px; }
+    #pad:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pad-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+    .pad-btn { min-width: 0; min-height: 48px; font-size: 11px; padding: 6px 2px; }
+    #topbar button { padding: 8px 10px; min-height: 44px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="hud-title">JAZZ · <span>GATE 2</span> · GRAY BOX</div>
+    <div class="top-actions">
+      <button id="btn-sound" type="button" aria-label="Sound On, toggle sound" aria-pressed="true">Sound On</button>
+      <button id="btn-pause" type="button" aria-label="Pause game" hidden>Pause</button>
+      <button id="btn-restart" type="button" aria-label="Restart fight">Restart</button>
+    </div>
+  </header>
+
+  <main id="stage-wrap">
+    <canvas id="canvas" width="960" height="540" aria-label="Jazz gray-box sparring arena"></canvas>
+
+    <section id="screen-title" class="overlay" aria-label="Start screen">
+      <h1>JAZZ</h1>
+      <p>Gate 2 gray-box build (Look 9 / Motion 7, Mix B). No art yet: just timing, shapes, and the beat.</p>
+      <p class="sub">Tall horn = tap <b>Parry</b> · Squat foot = <b>Jump</b> · Lean back = <b>Parry</b> or step out.</p>
+      <div class="btn-row">
+        <button id="btn-start" type="button" class="primary" aria-label="Start game">Start</button>
+      </div>
+      <div class="legend" aria-label="Keyboard controls">
+        <span><b>A / D</b> Move</span>
+        <span><b>Space</b> Jump</span>
+        <span><b>J</b> Cut</span>
+        <span><b>K</b> Parry</span>
+        <span><b>L</b> Dash</span>
+        <span><b>R</b> Restart</span>
+      </div>
+      <div id="best-line" class="sub"></div>
+    </section>
+
+    <section id="screen-pause" class="overlay" hidden aria-label="Pause screen">
+      <h1>PAUSED</h1>
+      <p class="sub">Sound is silenced while paused.</p>
+      <div class="btn-row">
+        <button id="btn-resume" type="button" class="primary" aria-label="Resume game">Resume</button>
+        <button id="btn-pause-restart" type="button" aria-label="Restart from pause">Restart</button>
+      </div>
+    </section>
+
+    <section id="screen-end" class="overlay" hidden aria-label="Result screen">
+      <h1 id="end-title">OFF THE BEAT</h1>
+      <p id="end-stats"></p>
+      <div class="btn-row">
+        <button id="btn-again" type="button" class="primary" aria-label="Play again">Play again</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="pad" role="group" aria-label="Touch controls" hidden>
+    <div class="pad-group left">
+      <button class="pad-btn" type="button" data-act="left" aria-label="Move left">◀</button>
+      <button class="pad-btn" type="button" data-act="right" aria-label="Move right">▶</button>
+      <button class="pad-btn" type="button" data-act="dash" aria-label="Dash">Dash</button>
+    </div>
+    <div class="pad-group right">
+      <button class="pad-btn" type="button" data-act="jump" aria-label="Jump">Jump</button>
+      <button class="pad-btn attack-btn" type="button" data-act="attack" aria-label="Cut (attack)">Cut</button>
+      <button class="pad-btn parry-btn" type="button" data-act="parry" aria-label="Parry">Parry</button>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  // Exact constants from jazz/game/chart.json, boss.gd, data.gd, combos.gd (60 Hz steps).
+  const STEP_HZ = 60;
+  const DT = 1 / STEP_HZ;
+  const W = 960;
+  const H = 540;
+  const FLOOR_Y = 468;
+  const LEFT_WALL = 36;
+  const RIGHT_WALL = W - 36;
+  const SCALE = 2; // 480x270 game units drawn at 2x = 960x540
+
+  const CHART = {
+    bpm: 120,
+    beats_per_bar: 4,
+    phases: [
+      { from: 1.0, warn: 2.0, bars: [[[3, 'blow']], [[3, 'blow']], [[3, 'stomp']], [[3, 'blow']]] },
+      { from: 0.66, warn: 1.5, bars: [[[2, 'blow'], [4, 'blow']], [[3, 'stomp']], [[2, 'sweep'], [4, 'blow']], [[3, 'stomp']]] },
+      { from: 0.33, warn: 1.0, bars: [[[1, 'blow'], [2.5, 'blow'], [4, 'blow']], [[2, 'stomp'], [4, 'sweep']], [[1.5, 'blow'], [3, 'sweep'], [4.5, 'blow']], [[3, 'stomp']]] },
+    ],
+  };
+
+  const BEAT_STEPS = Math.round(3600 / CHART.bpm); // 30 steps at 120 bpm
+  const BOSS_HP = 240;
+  const BOSS_OPEN_BEATS = 3.0;
+  const BOSS_GUARDED = 0.1;
+  const BOSS_NEAR = 190;
+  const BOSS_SEEN = 250;
+  const BOSS_WALK = 1.8;
+  const BOSS_TURNS = 5;
+  const BOSS_MOVES = {
+    blow:  { x: -44, y: -96, w: 294, h: 72, damage: 3, steps: 6, guard: true, runs: 0 },
+    stomp: { x: 0,   y: -26, w: 34,  h: 26, damage: 3, steps: 26, guard: false, runs: 13.0 },
+    sweep: { x: -44, y: -84, w: 174, h: 70, damage: 4, steps: 8, guard: true, runs: 0 },
+  };
+
+  const HERO_MAX_HP = 12;
+  const HERO_RUN_SPEED = 5.75;
+  const HERO_RUN_STEPS = 5;
+  const HERO_STOP_STEPS = 4;
+  const HERO_JUMP_H = 138.0;
+  const HERO_RISE_STEPS = 20;
+  const HERO_FALL_RATIO = 1.5;
+  const HERO_JUMP_CUT = 0.35;
+  const GRAVITY_UP = (2 * HERO_JUMP_H) / (HERO_RISE_STEPS * HERO_RISE_STEPS);
+  const JUMP_VEL = -Math.sqrt(2 * GRAVITY_UP * HERO_JUMP_H);
+  const GRAVITY_DOWN = GRAVITY_UP * HERO_FALL_RATIO;
+  const DASH_SPEED = 10.0;
+  const DASH_STEPS = 18;
+  const DASH_REST = 4;
+  const DASH_SAFE_END = 11;
+  const PARRY_WINDOW = 10;
+  const PARRY_RECOVERY = 9;
+  const PARRY_QUICK = 26;
+  const PARRY_LATE = 4;
+  const GUARD_HOLDS = 3;
+  const GUARD_BACK = 70;
+  const GUARD_OPEN = 34;
+  const EDGE_STEPS = 50;
+  const EDGE_DAMAGE = 2.0;
+
+  const CUTS = [
+    { name: 'cut_1', startup: 3, active: 3, recovery: 10, x: 0,   y: -58, w: 80,  h: 48, damage: 8,  freeze: 3, lunge: 4.0 },
+    { name: 'cut_2', startup: 3, active: 4, recovery: 13, x: 0,   y: -62, w: 94,  h: 52, damage: 12, freeze: 4, lunge: 5.7 },
+    { name: 'cut_3', startup: 7, active: 5, recovery: 17, x: -14, y: -92, w: 118, h: 96, damage: 22, freeze: 6, lunge: 9.0 },
+  ];
+
+  const SAVE_KEY = 'jazz_gate2_save_v1';
+  const SAVE_VERSION = 1;
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return { version: SAVE_VERSION, wins: 0, bestTime: null, bestParries: 0 };
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return { version: SAVE_VERSION, wins: 0, bestTime: null, bestParries: 0 };
+      return {
+        version: SAVE_VERSION,
+        wins: Number.isFinite(data.wins) ? data.wins : 0,
+        bestTime: Number.isFinite(data.bestTime) ? data.bestTime : null,
+        bestParries: Number.isFinite(data.bestParries) ? data.bestParries : 0,
+      };
+    } catch {
+      return { version: SAVE_VERSION, wins: 0, bestTime: null, bestParries: 0 };
+    }
+  }
+  function writeSave(s) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ ...s, version: SAVE_VERSION })); } catch {}
+  }
+
+  // Tiny Web Audio synth for the metronome beat, parry ring, hits, and warnings.
+  class Sound {
+    constructor() { this.ctx = null; this.on = true; }
+    unlock() {
+      if (!this.on) return;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    }
+    muteAll() {
+      if (this.ctx && this.ctx.state === 'running') this.ctx.suspend().catch(() => {});
+    }
+    tone(freq, dur, type, gain, freqEnd) {
+      if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+      g.gain.setValueAtTime(gain || 0.08, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.01);
+    }
+    beat(accent, phase) {
+      const f = accent ? (phase === 2 ? 240 : 196) : (phase === 2 ? 120 : 98);
+      this.tone(f, 0.06, accent ? 'square' : 'triangle', accent ? 0.045 : 0.06, 52);
+    }
+    warn(move) {
+      if (move === 'stomp') this.tone(110, 0.14, 'sawtooth', 0.055, 70);
+      else if (move === 'sweep') this.tone(330, 0.11, 'triangle', 0.055, 220);
+      else this.tone(440, 0.12, 'triangle', 0.055, 587);
+    }
+    swing() { this.tone(180, 0.07, 'sawtooth', 0.04, 80); }
+    parry() {
+      this.tone(1240, 0.18, 'triangle', 0.11, 880);
+      this.tone(1860, 0.12, 'sine', 0.07, 1480);
+    }
+    block() { this.tone(240, 0.09, 'square', 0.07, 120); }
+    hit(open) { this.tone(open ? 320 : 150, open ? 0.1 : 0.06, 'sawtooth', open ? 0.08 : 0.04, 90); }
+    hurt() { this.tone(130, 0.18, 'sawtooth', 0.11, 55); }
+    jump() { this.tone(220, 0.09, 'sine', 0.05, 420); }
+    phase() { this.tone(146, 0.35, 'sawtooth', 0.09, 293); }
+    win() { this.tone(523, 0.25, 'triangle', 0.09, 784); }
+    lose() { this.tone(196, 0.35, 'sawtooth', 0.09, 98); }
+  }
+
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const titleScreen = document.getElementById('screen-title');
+  const pauseScreen = document.getElementById('screen-pause');
+  const endScreen = document.getElementById('screen-end');
+  const endTitle = document.getElementById('end-title');
+  const endStats = document.getElementById('end-stats');
+  const bestLine = document.getElementById('best-line');
+  const btnSound = document.getElementById('btn-sound');
+  const btnPause = document.getElementById('btn-pause');
+  const padEl = document.getElementById('pad');
+
+  const sound = new Sound();
+  let save = loadSave();
+
+  function updateBestLine() {
+    if (save.wins > 0 && save.bestTime !== null) {
+      bestLine.textContent = `Wins: ${save.wins} · Best: ${save.bestTime.toFixed(1)}s · Best parries: ${save.bestParries}`;
+    } else {
+      bestLine.textContent = 'No wins saved yet on this device.';
+    }
+  }
+  updateBestLine();
+
+  // Live game state (all coordinates in 480x270 logical space scaled by SCALE=2).
+  const LW = 480;
+  const LH = 270;
+  const LFLOOR = 234;
+  const LMIN_X = 24;
+  const LMAX_X = LW - 24;
+
+  const input = {
+    left: false, right: false, jumpHeld: false,
+    jumpBuf: 0, attackBuf: 0, parryBuf: 0, dashBuf: 0,
+  };
+
+  let mode = 'title'; // 'title' | 'play' | 'pause' | 'win' | 'lose'
+  let rafId = null;
+  let lastTs = 0;
+  let acc = 0;
+  let freeze = 0;
+  let shake = 0;
+  let reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let sparks = [];
+  let state = null;
+
+  function makeState() {
+    return {
+      elapsed: 0,
+      parries: 0,
+      blocks: 0,
+      hitsLanded: 0,
+      banner: 'PARRY ON THE BEAT',
+      bannerSteps: 120,
+      beatFlash: 0,
+      hero: {
+        x: 118, y: LFLOOR, vx: 0, vy: 0, facing: 1,
+        hp: HERO_MAX_HP, onFloor: true, coyote: 0,
+        dashSteps: 0, dashRest: 0,
+        attackIdx: -1, attackStep: 0, attackHit: false, comboBuf: 0, comboReset: 0,
+        parryWindow: 0, parryRecovery: 0, sinceTap: 999,
+        guardLeft: GUARD_HOLDS, guardBack: 0, guardOpen: 0, guardHeld: false,
+        edgeSteps: 0, invuln: 0, flash: 0, hurtSteps: 0,
+      },
+      boss: {
+        x: 348, y: LFLOOR, facing: -1,
+        hp: BOSS_HP, phase: 0, clock: 0, barStart: BEAT_STEPS * CHART.beats_per_bar,
+        nextBar: 0, coming: [], now: null, openSteps: 0,
+        st: 'move', hitHero: false, flash: 0, lastBeat: -1,
+      },
+    };
+  }
+
+  function worldRect(box, px, py, facing) {
+    const x1 = facing > 0 ? px + box.x : px - box.x - box.w;
+    return { x: x1, y: py + box.y, w: box.w, h: box.h };
+  }
+  function overlap(a, b) {
+    return a.w > 0 && b.w > 0 && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+  function spawnSparks(x, y, color, count, speed) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.6;
+      const spd = speed * (0.45 + Math.random() * 0.85);
+      sparks.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.8, life: 14 + Math.random() * 12, max: 26, color, size: 2 + Math.random() * 2.5 });
+    }
+  }
+  function showOverlay(which) {
+    titleScreen.hidden = which !== 'title';
+    pauseScreen.hidden = which !== 'pause';
+    endScreen.hidden = which !== 'end';
+    btnPause.hidden = (mode !== 'play' && mode !== 'pause');
+    btnPause.textContent = mode === 'pause' ? 'Resume' : 'Pause';
+    padEl.hidden = mode !== 'play';
+  }
+
+  // Boss chart: same bar scheduling as jazz/game/boss.gd (_fill, _think).
+  function fillBossBar(b) {
+    if (b.coming.length === 0 && state) { /* filled below only when needed */ }
+    const phase = CHART.phases[b.phase];
+    const bars = phase.bars;
+    const entries = bars[b.nextBar % bars.length];
+    for (const e of entries) {
+      const at = b.barStart + Math.round((e[0] - 1) * BEAT_STEPS);
+      b.coming.push({ at, move: e[1], warn: Math.round(phase.warn * BEAT_STEPS) });
+    }
+    b.nextBar += 1;
+    b.barStart += CHART.beats_per_bar * BEAT_STEPS;
+  }
+
+  function updateBoss(b, h) {
+    b.clock += 1;
+    if (b.flash > 0) b.flash -= 1;
+
+    const beatIdx = Math.floor(b.clock / BEAT_STEPS);
+    if (beatIdx !== b.lastBeat) {
+      b.lastBeat = beatIdx;
+      state.beatFlash = 5;
+      if (mode === 'play' && sound.on) sound.beat(beatIdx % CHART.beats_per_bar === 0, b.phase);
+    }
+
+    if (b.openSteps > 0) {
+      b.openSteps -= 1;
+      b.st = 'dizzy';
+      return;
+    }
+    if (b.coming.length < 2) fillBossBar(b);
+
+    if (!b.now) {
+      while (b.coming.length > 0 && b.coming[0].at - b.clock < Math.min(b.coming[0].warn, BEAT_STEPS)) {
+        b.coming.shift();
+      }
+      const away = h.x - b.x;
+      const dist = Math.abs(away);
+      if (dist > BOSS_NEAR / 2) {
+        b.x += Math.sign(away) * BOSS_WALK / 2;
+        b.facing = away >= 0 ? 1 : -1;
+      } else {
+        b.facing = away >= 0 ? 1 : -1;
+      }
+      b.x = Math.max(LMIN_X + 30, Math.min(LMAX_X - 30, b.x));
+      if (b.coming.length > 0 && b.clock >= b.coming[0].at - b.coming[0].warn && dist <= BOSS_SEEN / 2) {
+        b.now = b.coming.shift();
+        b.st = 'warn';
+        b.hitHero = false;
+        if (mode === 'play') sound.warn(b.now.move);
+      }
+      return;
+    }
+
+    const since = b.clock - b.now.at;
+    if (since < 0) {
+      if (-since > BOSS_TURNS) b.facing = h.x >= b.x ? 1 : -1;
+      b.st = 'warn';
+      return;
+    }
+    if (b.st === 'warn') {
+      b.st = 'attack';
+      sound.swing();
+    }
+    const mv = BOSS_MOVES[b.now.move];
+    b.facing = b.now.move === 'stomp' ? b.facing : b.facing;
+    const sinceSteps = Math.max(0, since);
+    const hitBox = worldRect({ x: mv.x + (b.facing > 0 ? mv.runs * sinceSteps : -mv.runs * sinceSteps) * (b.facing > 0 ? 0 : 0), y: mv.y, w: mv.w, h: mv.h },
+      b.facing > 0 ? b.x : b.x, b.y, b.facing);
+    // Exact running offset for stomp from boss.gd box_now():
+    const raw = BOSS_MOVES[b.now.move];
+    const effX = raw.x;
+    const hb = worldRect({ x: effX, y: raw.y, w: raw.w, h: raw.h }, b.x, b.y, b.facing);
+    if (raw.runs > 0) {
+      const shifted = raw.runs * sinceSteps * (b.facing > 0 ? 1 : -1);
+      hb.x += shifted / 2;
+    }
+    const heroHurt = { x: h.x - 7, y: h.y - 36, w: 14, h: 36 };
+    if (!b.hitHero && since < mv.steps && overlap(hb, heroHurt)) {
+      b.hitHero = true;
+      resolveBossHit(b.now.move, mv.damage, hb);
+    }
+    if (since >= mv.steps) {
+      b.now = null;
+      b.st = 'move';
+    }
+  }
+
+  function resolveBossHit(move, damage, hb) {
+    const h = state.hero;
+    if (h.invuln > 0 || (h.dashSteps > 0 && h.dashSteps >= DASH_STEPS - DASH_SAFE_END)) {
+      return;
+    }
+    if (h.parryWindow > 0 && BOSS_MOVES[move].guard) {
+      parrySuccess(move, hb);
+      return;
+    }
+    if (h.guardHeld && h.guardOpen <= 0 && BOSS_MOVES[move].guard && h.guardLeft > 0) {
+      h.guardLeft -= 1;
+      h.guardBack = GUARD_BACK;
+      h.x -= h.facing * 2.5;
+      if (h.guardLeft <= 0) {
+        h.guardOpen = GUARD_OPEN;
+        h.guardHeld = false;
+        state.banner = 'GUARD BROKE';
+        state.bannerSteps = 50;
+      } else {
+        state.banner = 'BLOCKED';
+        state.bannerSteps = 30;
+      }
+      state.blocks += 1;
+      sound.block();
+      freeze = Math.max(freeze, 3);
+      spawnSparks(h.x + h.facing * 10, h.y - 26, '#86c4ec', 8, 1.6);
+      return;
+    }
+    hurtHero(damage, move);
+  }
+
+  function parrySuccess(move, hb) {
+    const h = state.hero;
+    const b = state.boss;
+    state.parries += 1;
+    b.openSteps = Math.round(BOSS_OPEN_BEATS * BEAT_STEPS);
+    b.now = null;
+    b.coming = [];
+    b.st = 'dizzy';
+    b.barStart = b.clock + b.openSteps + BEAT_STEPS;
+    h.edgeSteps = EDGE_STEPS;
+    h.parryWindow = 0;
+    h.guardLeft = GUARD_HOLDS;
+    h.guardOpen = 0;
+    state.banner = 'PARRY! PUNISH NOW';
+    state.bannerSteps = 70;
+    sound.parry();
+    freeze = Math.max(freeze, 8);
+    shake = Math.max(shake, 0.4);
+    spawnSparks(h.x + h.facing * 16, h.y - 28, '#ffc23c', 22, 3.0);
+    spawnSparks(h.x + h.facing * 16, h.y - 28, '#fff0b0', 8, 2.0);
+  }
+
+  function hurtHero(damage, move) {
+    const h = state.hero;
+    h.hp = Math.max(0, h.hp - damage);
+    h.flash = 6;
+    h.invuln = 54;
+    h.hurtSteps = 20;
+    h.vx = -h.facing * 3.2;
+    h.vy = -2.4;
+    h.onFloor = false;
+    h.guardHeld = false;
+    h.attackIdx = -1;
+    state.banner = move === 'stomp' ? 'JUMP THE STOMP' : 'PARRY ON THE BEAT';
+    state.bannerSteps = 60;
+    sound.hurt();
+    freeze = Math.max(freeze, 10);
+    shake = Math.max(shake, 0.6);
+    spawnSparks(h.x, h.y - 24, '#ff6a4d', 16, 2.4);
+    if (h.hp <= 0) {
+      endGame(false);
+    }
+  }
+
+  function startAttack(h) {
+    const next = (h.attackIdx >= 0 && h.comboReset > 0 && h.attackIdx < CUTS.length - 1) ? h.attackIdx + 1 : 0;
+    h.attackIdx = next;
+    h.attackStep = 0;
+    h.attackHit = false;
+    h.comboBuf = 0;
+  }
+
+  function updateHero(h, b) {
+    if (h.flash > 0) h.flash -= 1;
+    if (h.invuln > 0) h.invuln -= 1;
+    if (h.hurtSteps > 0) h.hurtSteps -= 1;
+    if (h.parryWindow > 0) h.parryWindow -= 1;
+    if (h.parryRecovery > 0) h.parryRecovery -= 1;
+    if (h.edgeSteps > 0) h.edgeSteps -= 1;
+    if (h.comboReset > 0) h.comboReset -= 1; else if (h.attackIdx < 0) h.comboReset = 0;
+    if (h.guardBack > 0) {
+      h.guardBack -= 1;
+      if (h.guardBack === 0) h.guardLeft = GUARD_HOLDS;
+    }
+    if (h.guardOpen > 0) {
+      h.guardOpen -= 1;
+      if (h.guardOpen === 0) h.guardLeft = GUARD_HOLDS;
+    }
+    if (h.dashRest > 0) h.dashRest -= 1;
+
+    if (input.attackBuf > 0) input.attackBuf -= 1;
+    if (input.parryBuf > 0) input.parryBuf -= 1;
+    if (input.dashBuf > 0) input.dashBuf -= 1;
+    if (input.jumpBuf > 0) input.jumpBuf -= 1;
+
+    if (h.hurtSteps <= 0 && h.dashSteps <= 0) {
+      if (input.parryBuf > 0 && h.parryRecovery <= 0 && h.guardOpen <= 0 && h.attackIdx < 0) {
+        input.parryBuf = 0;
+        const win = h.sinceTap < PARRY_QUICK ? PARRY_LATE : PARRY_WINDOW;
+        h.parryWindow = win;
+        h.parryRecovery = win + PARRY_RECOVERY;
+        h.sinceTap = 0;
+        h.guardHeld = true;
+      }
+      h.sinceTap += 1;
+      if (input.attackBuf > 0 && h.attackIdx < 0 && h.parryWindow <= 0 && !h.guardHeld) {
+        input.attackBuf = 0;
+        startAttack(h);
+      }
+      if (input.dashBuf > 0 && h.dashRest <= 0 && h.attackIdx < 0) {
+        input.dashBuf = 0;
+        h.dashSteps = DASH_STEPS;
+        h.dashRest = DASH_STEPS + DASH_REST;
+        h.guardHeld = false;
+      }
+      if (input.jumpBuf > 0 && (h.onFloor || h.coyote > 0)) {
+        input.jumpBuf = 0;
+        h.vy = JUMP_VEL;
+        h.onFloor = false;
+        h.coyote = 0;
+        sound.jump();
+      }
+    }
+
+    if (h.dashSteps > 0) {
+      h.vx = h.facing * DASH_SPEED / 2;
+      h.dashSteps -= 1;
+      h.vy = 0;
+    } else {
+      const busy = h.attackIdx >= 0 && h.attackStep < CUTS[h.attackIdx].startup + CUTS[h.attackIdx].active;
+      const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      if (dir !== 0 && h.hurtSteps <= 0 && !busy) {
+        h.facing = dir;
+        const target = dir * HERO_RUN_SPEED / 2;
+        const accel = target / HERO_RUN_STEPS;
+        h.vx += Math.max(-accel, Math.min(accel, target - h.vx));
+      } else {
+        const decel = (HERO_RUN_SPEED / 2) / HERO_STOP_STEPS;
+        if (Math.abs(h.vx) <= decel) h.vx = 0;
+        else h.vx -= Math.sign(h.vx) * decel;
+      }
+      const g = h.vy < 0 ? (input.jumpHeld ? GRAVITY_UP : GRAVITY_UP * (1 / HERO_JUMP_CUT)) : GRAVITY_DOWN;
+      h.vy += g;
+      if (h.vy > 9) h.vy = 9;
+    }
+
+    if (h.attackIdx >= 0) {
+      const cut = CUTS[h.attackIdx];
+      h.attackStep += 1;
+      const activeStart = cut.startup;
+      const activeEnd = cut.startup + cut.active;
+      if (h.attackStep === activeStart) {
+        h.vx += h.facing * cut.lunge / 2;
+      }
+      if (h.attackStep >= activeStart && h.attackStep < activeEnd && !h.attackHit) {
+        const box = worldRect({ x: cut.x, y: cut.y, w: cut.w, h: cut.h }, h.x, h.y, h.facing);
+        const bossBox = { x: b.x - 28, y: b.y - 132 + (b.openSteps > 0 ? 40 : 0), w: 56, h: 132 - (b.openSteps > 0 ? 40 : 0) };
+        if (overlap(box, bossBox)) {
+          h.attackHit = true;
+          landCut(cut, box);
+        }
+      }
+      if (input.attackBuf > 0 && h.attackStep >= activeEnd) {
+        input.attackBuf = 0;
+        h.comboBuf = 1;
+      }
+      if (h.attackStep >= activeEnd + cut.recovery || h.comboBuf) {
+        const done = h.attackStep >= activeEnd + cut.recovery;
+        if (done || h.comboBuf) {
+          if (h.comboBuf && h.attackIdx < CUTS.length - 1) {
+            h.attackIdx += 1;
+            h.attackStep = 0;
+            h.attackHit = false;
+            h.comboBuf = 0;
+            h.comboReset = 30;
+          } else if (done) {
+            h.comboReset = 30;
+            h.attackIdx = -1;
+          }
+        }
+      }
+    }
+
+    h.x += h.vx;
+    h.y += h.vy;
+    h.x = Math.max(LMIN_X, Math.min(LMAX_X, h.x));
+    if (h.y >= LFLOOR) {
+      h.y = LFLOOR;
+      h.vy = 0;
+      if (!h.onFloor) spawnSparks(h.x, LFLOOR, '#8fb4bc', 5, 0.9);
+      h.onFloor = true;
+      h.coyote = 7;
+    } else {
+      h.onFloor = false;
+      if (h.coyote > 0) h.coyote -= 1;
+    }
+  }
+
+  function landCut(cut, box) {
+    const h = state.hero;
+    const b = state.boss;
+    const open = b.openSteps > 0;
+    let dmg = cut.damage;
+    if (h.edgeSteps > 0) {
+      dmg *= EDGE_DAMAGE;
+      h.edgeSteps = 0;
+    }
+    const applied = open ? dmg : dmg * BOSS_GUARDED;
+    const hpDmg = open ? Math.max(1, Math.round(applied)) : Math.max(0, Math.round(applied));
+    b.hp = Math.max(0, b.hp - hpDmg);
+    b.flash = 4;
+    state.hitsLanded += 1;
+    sound.hit(open);
+    freeze = Math.max(freeze, cut.freeze);
+    shake = Math.max(shake, open ? 0.28 : 0.12);
+    spawnSparks(b.x + (h.facing > 0 ? -18 : 18), b.y - 62, open ? '#ffe2a0' : '#86c4ec', open ? 16 : 8, open ? 2.6 : 1.6);
+    if (!open) {
+      state.banner = 'PARRY FIRST, THEN CUT';
+      state.bannerSteps = 45;
+    }
+    if (b.hp <= 0) {
+      endGame(true);
+      return;
+    }
+    const nextPhase = b.phase + 1;
+    if (nextPhase < CHART.phases.length && b.hp <= CHART.phases[nextPhase].from * BOSS_HP) {
+      b.phase = nextPhase;
+      b.nextBar = 0;
+      b.now = null;
+      b.coming = [];
+      b.openSteps = 0;
+      b.st = 'move';
+      b.barStart = b.clock + CHART.beats_per_bar * BEAT_STEPS;
+      state.banner = `PHASE ${b.phase + 1}: THE BAND JOINS`;
+      state.bannerSteps = 100;
+      sound.phase();
+      freeze = Math.max(freeze, 20);
+      shake = Math.max(shake, 0.6);
+    }
+  }
+
+  function stepGame() {
+    if (freeze > 0) {
+      freeze -= 1;
+      return;
+    }
+    state.elapsed += 1;
+    if (state.bannerSteps > 0) state.bannerSteps -= 1;
+    if (state.beatFlash > 0) state.beatFlash -= 1;
+    updateHero(state.hero, state.boss);
+    if (mode !== 'play') return;
+    updateBoss(state.boss, state.hero);
+    shake = Math.max(0, shake - 0.022);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const p = sparks[i];
+      p.life -= 1;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12;
+    }
+  }
+
+  function drawRect(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x * SCALE), Math.round(y * SCALE), Math.round(w * SCALE), Math.round(h * SCALE));
+  }
+  function drawPoly(pts, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => {
+      if (i === 0) ctx.moveTo(x * SCALE, y * SCALE);
+      else ctx.lineTo(x * SCALE, y * SCALE);
+    });
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function render() {
+    ctx.save();
+    // Background (deep dark stage so gray boxes and danger marks pop clearly).
+    ctx.fillStyle = '#0c0d18';
+    ctx.fillRect(0, 0, W, H);
+
+    let sx = 0;
+    let sy = 0;
+    if (!reducedMotion && shake > 0) {
+      const mag = shake * shake * 14;
+      sx = (Math.random() * 2 - 1) * mag;
+      sy = (Math.random() * 2 - 1) * mag;
+    }
+    ctx.translate(Math.round(sx), Math.round(sy));
+
+    // Beat pulse along the room horizon (subtle visual metronome).
+    const pulse = state ? state.beatFlash / 5 : 0;
+    const phase = state ? state.boss.phase : 0;
+    const floorLine = pulse > 0 ? (phase === 2 ? '#ff9d6b' : '#4d5c84') : '#242b40';
+    drawRect(0, LFLOOR - 1, LW, 2, floorLine);
+    drawRect(0, LFLOOR + 1, LW, LH - LFLOOR, '#141828');
+    // Subtle tile grid (24px logical tiles from data.gd).
+    ctx.fillStyle = '#191f34';
+    for (let x = 24; x < LW; x += 24) ctx.fillRect(x * SCALE, LFLOOR * SCALE + 2, 1, (LH - LFLOOR) * SCALE);
+
+    // Side pillars showing room edges.
+    drawRect(0, 0, 14, LH, '#141828');
+    drawRect(LW - 14, 0, 14, LH, '#141828');
+
+    const s = state || makeState();
+    const h = s.hero;
+    const b = s.boss;
+
+    // Beat strip at bottom of arena showing next beat marker.
+    const beatFrac = (b.clock % BEAT_STEPS) / BEAT_STEPS;
+    drawRect(140, 250, 200, 6, '#1c2238');
+    drawRect(140, 250, 200 * beatFrac, 6, pulse > 0 ? '#ffd15c' : '#586996');
+    drawRect(338, 248, 4, 10, '#f4f0e0');
+
+    // Boss gray boxes (exact shapes from jazz/game/boss.gd _boxes()).
+    let bossColor = b.openSteps > 0 ? '#e8d46a' : '#9aa0ac';
+    if (b.flash > 0) bossColor = '#ffffff';
+    const bossDark = b.openSteps > 0 ? '#9c8b34' : '#5e6470';
+    const f = b.facing;
+    const w = b.st === 'warn' && b.now ? b.now.move : '';
+    const near = w ? Math.max(0, Math.min(1, 1 - (b.now.at - b.clock) / Math.max(b.now.warn, 1))) : 0;
+
+    ctx.save();
+    if (w === 'blow') {
+      drawRect(b.x - 18, b.y - 132, 36, 132, bossColor);
+      drawRect(b.x + f * 6 - 5, b.y - 132 - 56 * near - 4, 10, 56 * near + 4, bossDark);
+    } else if (w === 'stomp') {
+      drawRect(b.x - 48, b.y - 80, 96, 80, bossColor);
+      drawRect(b.x + f * 34 - 16, b.y - 10 - 34 * near, 32, 14, bossDark);
+    } else if (w === 'sweep') {
+      drawPoly([
+        [b.x - 24, b.y],
+        [b.x + 24, b.y],
+        [b.x + 24 - f * 56 * near, b.y - 122],
+        [b.x - 24 - f * 56 * near, b.y - 122],
+      ], bossColor);
+      const rx = f > 0 ? b.x - (30 + 80 * near) - 8 : b.x + (30 + 80 * near) - 48;
+      drawRect(rx, b.y - 96, 56, 12, bossDark);
+    } else {
+      const top = b.openSteps > 0 ? 40 : 0;
+      drawRect(b.x - 28, b.y - 132 + top, 56, 132 - top, bossColor);
+    }
+    if (w) {
+      drawRect(b.x - 30, b.y - 4, 60 * near, 4, '#ff6a4d');
+      const warnLabel = w === 'stomp' ? 'JUMP!' : 'PARRY!';
+      ctx.fillStyle = w === 'stomp' ? '#ffd15c' : '#ff6a4d';
+      ctx.font = '700 20px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(warnLabel, b.x * SCALE, (b.y - 160) * SCALE);
+    }
+    const eyeTop = b.openSteps > 0 ? 40 : 0;
+    drawRect(b.x - 3 + f * 14, b.y - 118 + eyeTop, 6, 6, '#1c0e24');
+
+    // Boss active hitbox.
+    if (b.st === 'attack' && b.now) {
+      const mv = BOSS_MOVES[b.now.move];
+      const since = Math.max(0, b.clock - b.now.at);
+      if (since < mv.steps) {
+        const hb = worldRect({ x: mv.x, y: mv.y, w: mv.w, h: mv.h }, b.x, b.y, b.facing);
+        if (mv.runs > 0) hb.x += (mv.runs * since * (b.facing > 0 ? 1 : -1)) / 2;
+        ctx.fillStyle = 'rgba(255, 229, 153, 0.72)';
+        ctx.fillRect(hb.x * SCALE, hb.y * SCALE, hb.w * SCALE, hb.h * SCALE);
+      }
+    }
+    ctx.restore();
+
+    // Hero gray box (72px display height = 36 logical px scaled 2x -> matches GAME.md).
+    const blink = h.invuln > 0 && Math.floor(h.invuln / 4) % 2 === 0;
+    if (!blink) {
+      let heroColor = '#d4dae6';
+      if (h.flash > 0) heroColor = '#ffffff';
+      else if (h.parryWindow > 0) heroColor = '#ffd15c';
+      else if (h.guardHeld) heroColor = '#86c4ec';
+      else if (h.edgeSteps > 0) heroColor = '#ffe2a0';
+      const squash = h.dashSteps > 0 ? 6 : 0;
+      drawRect(h.x - 8 - squash / 2, h.y - 36 + squash, 16 + squash, 36 - squash, heroColor);
+      drawRect(h.x - 2 + h.facing * 4, h.y - 31 + squash, 4, 4, '#10142a');
+      if (h.parryWindow > 0) {
+        drawRect(h.x + h.facing * 10 - 2, h.y - 36, 4, 34, '#ffd15c');
+      } else if (h.guardHeld) {
+        drawRect(h.x + h.facing * 9 - 2, h.y - 30, 4, 24, '#86c4ec');
+      }
+      if (h.attackIdx >= 0) {
+        const cut = CUTS[h.attackIdx];
+        if (h.attackStep >= cut.startup && h.attackStep < cut.startup + cut.active) {
+          const box = worldRect({ x: cut.x, y: cut.y, w: cut.w, h: cut.h }, h.x, h.y, h.facing);
+          ctx.fillStyle = h.edgeSteps > 0 ? 'rgba(255, 210, 92, 0.85)' : 'rgba(134, 196, 236, 0.78)';
+          ctx.fillRect(box.x * SCALE, box.y * SCALE, box.w * SCALE, box.h * SCALE);
+        }
+      }
+    }
+
+    // Sparks.
+    for (const p of sparks) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x * SCALE, p.y * SCALE, p.size * SCALE, p.size * SCALE);
+    }
+    ctx.globalAlpha = 1;
+
+    // HUD bars (canvas space so phone + desktop stay crisp).
+    ctx.font = '700 18px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#f4f0e0';
+    ctx.fillText(`HERO ${h.hp}/${HERO_MAX_HP}`, 32, 34);
+    drawRect(16, 22, 110, 8, '#1c2238');
+    drawRect(16, 22, 110 * (h.hp / HERO_MAX_HP), 8, '#ff6a4d');
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#f4f0e0';
+    ctx.fillText(`MUSICIAN ${Math.ceil((b.hp * 100) / BOSS_HP)}% · P${b.phase + 1}`, W - 32, 34);
+    drawRect(LW - 16 - 140, 22, 140, 8, '#1c2238');
+    drawRect(LW - 16 - 140, 22, 140 * (b.hp / BOSS_HP), 8, b.openSteps > 0 ? '#ffd15c' : '#ff6a4d');
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#b3bed4';
+    ctx.font = '600 16px system-ui, sans-serif';
+    ctx.fillText(`LEVEL 1 · PARRIES ${s.parries} · GUARD ${h.guardLeft}/${GUARD_HOLDS}`, W / 2, 34);
+
+    if (s.bannerSteps > 0 && mode === 'play') {
+      ctx.fillStyle = '#ffd15c';
+      ctx.font = '700 22px system-ui, sans-serif';
+      ctx.fillText(s.banner, W / 2, 108);
+    }
+
+    ctx.restore();
+  }
+
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+  function startLoop() {
+    stopLoop();
+    lastTs = performance.now();
+    acc = 0;
+    const tick = (ts) => {
+      if (mode !== 'play') { rafId = null; return; }
+      const rawDt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+      lastTs = ts;
+      acc += rawDt;
+      let steps = 0;
+      while (acc >= DT && steps < 5) {
+        stepGame();
+        acc -= DT;
+        steps += 1;
+        if (mode !== 'play') break;
+      }
+      render();
+      if (mode === 'play') rafId = requestAnimationFrame(tick);
+      else rafId = null;
+    };
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startGame() {
+    sound.unlock();
+    state = makeState();
+    sparks = [];
+    freeze = 0;
+    shake = 0;
+    input.left = false;
+    input.right = false;
+    input.jumpHeld = false;
+    input.jumpBuf = 0;
+    input.attackBuf = 0;
+    input.parryBuf = 0;
+    input.dashBuf = 0;
+    mode = 'play';
+    showOverlay('none');
+    render();
+    startLoop();
+  }
+
+  function pauseGame() {
+    if (mode !== 'play') return;
+    mode = 'pause';
+    stopLoop();
+    sound.muteAll();
+    showOverlay('pause');
+    render();
+  }
+
+  function resumeGame() {
+    if (mode !== 'pause') return;
+    sound.unlock();
+    mode = 'play';
+    showOverlay('none');
+    startLoop();
+  }
+
+  function endGame(won) {
+    mode = won ? 'win' : 'lose';
+    stopLoop();
+    const secs = state.elapsed / STEP_HZ;
+    if (won) {
+      sound.win();
+      save.wins += 1;
+      if (save.bestTime === null || secs < save.bestTime) save.bestTime = secs;
+      if (state.parries > save.bestParries) save.bestParries = state.parries;
+      writeSave(save);
+      updateBestLine();
+      endTitle.textContent = 'THE LAST NOTE';
+      endStats.textContent = `Cleared in ${secs.toFixed(1)}s · Parries: ${state.parries} · Cuts landed: ${state.hitsLanded}`;
+    } else {
+      sound.lose();
+      endTitle.textContent = 'OFF THE BEAT';
+      endStats.textContent = `Lasted ${secs.toFixed(1)}s · Boss HP left: ${Math.ceil((state.boss.hp * 100) / BOSS_HP)}% · Parries: ${state.parries}`;
+    }
+    showOverlay('end');
+    render();
+  }
+
+  function toggleSound() {
+    sound.on = !sound.on;
+    btnSound.textContent = sound.on ? 'Sound On' : 'Sound Off';
+    btnSound.setAttribute('aria-label', sound.on ? 'Sound On, toggle sound' : 'Sound Off, toggle sound');
+    btnSound.setAttribute('aria-pressed', String(sound.on));
+    if (sound.on && mode === 'play') sound.unlock();
+    if (!sound.on) sound.muteAll();
+  }
+
+  // Bind UI buttons (click + pointerup friendly, single action per tap).
+  document.getElementById('btn-start').addEventListener('click', startGame);
+  document.getElementById('btn-restart').addEventListener('click', startGame);
+  document.getElementById('btn-pause-restart').addEventListener('click', startGame);
+  document.getElementById('btn-again').addEventListener('click', startGame);
+  document.getElementById('btn-pause').addEventListener('click', () => {
+    if (mode === 'play') pauseGame();
+    else if (mode === 'pause') resumeGame();
+  });
+  document.getElementById('btn-resume').addEventListener('click', resumeGame);
+  btnSound.addEventListener('click', toggleSound);
+
+  // Touch/pointer pads.
+  function setAct(act, down) {
+    if (mode === 'title' && down) return;
+    if (act === 'left') input.left = down;
+    else if (act === 'right') input.right = down;
+    else if (act === 'jump') {
+      input.jumpHeld = down;
+      if (down) input.jumpBuf = 8;
+    } else if (act === 'attack' && down) input.attackBuf = 8;
+    else if (act === 'parry') {
+      if (down) input.parryBuf = 8;
+      else if (state) state.hero.guardHeld = false;
+    } else if (act === 'dash' && down) input.dashBuf = 8;
+  }
+
+  document.querySelectorAll('.pad-btn').forEach((btn) => {
+    const act = btn.dataset.act;
+    const press = (e) => {
+      e.preventDefault();
+      btn.classList.add('down');
+      if (mode === 'play') sound.unlock();
+      setAct(act, true);
+    };
+    const release = (e) => {
+      e.preventDefault();
+      btn.classList.remove('down');
+      setAct(act, false);
+    };
+    btn.addEventListener('pointerdown', press);
+    btn.addEventListener('pointerup', release);
+    btn.addEventListener('pointercancel', release);
+    btn.addEventListener('pointerleave', release);
+  });
+
+  // Keyboard controls.
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) e.preventDefault();
+    if (mode === 'title' && (k === 'enter' || k === ' ')) { startGame(); return; }
+    if ((mode === 'win' || mode === 'lose') && (k === 'enter' || k === ' ' || k === 'r')) { startGame(); return; }
+    if (k === 'escape' || k === 'p') {
+      if (mode === 'play') pauseGame();
+      else if (mode === 'pause') resumeGame();
+      return;
+    }
+    if (k === 'r') { startGame(); return; }
+    if (k === 'a' || k === 'arrowleft') setAct('left', true);
+    if (k === 'd' || k === 'arrowright') setAct('right', true);
+    if (k === 'w' || k === 'arrowup' || k === ' ') setAct('jump', true);
+    if (k === 'j' || k === 'z') setAct('attack', true);
+    if (k === 'k' || k === 'x') setAct('parry', true);
+    if (k === 'l' || k === 'shift') setAct('dash', true);
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'a' || k === 'arrowleft') setAct('left', false);
+    if (k === 'd' || k === 'arrowright') setAct('right', false);
+    if (k === 'w' || k === 'arrowup' || k === ' ') setAct('jump', false);
+    if (k === 'k' || k === 'x') setAct('parry', false);
+  });
+
+  // Pause & silence sound when tab/phone is backgrounded.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && mode === 'play') pauseGame();
+  });
+
+  // Initial draw so the title screen sits over a crisp gray-box stage.
+  state = makeState();
+  render();
+})();
+</script>
+</body>
+</html>

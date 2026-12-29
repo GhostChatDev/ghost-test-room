@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "item": 1,
+      "for": "Phone start, pause, resume, and restart flow",
+      "size": "phone",
+      "steps": [
+        { "see": "JAZZ" },
+        { "click": "Start" },
+        { "see": "Pause" },
+        { "see": "Parry" },
+        { "click": "Pause" },
+        { "see": "PAUSED" },
+        { "click": "Resume" },
+        { "notSee": "PAUSED" },
+        { "click": "Restart" },
+        { "see": "Pause" }
+      ]
+    },
+    {
+      "item": 2,
+      "for": "Sound toggle, double-tap restart, and reload reset",
+      "size": "phone",
+      "steps": [
+        { "click": "Sound On" },
+        { "see": "Sound Off" },
+        { "click": "Start" },
+        { "click": "Restart" },
+        { "click": "Restart" },
+        { "see": "Pause" },
+        { "reload": true },
+        { "see": "Start" },
+        { "see": "Sound On" }
+      ]
+    },
+    {
+      "item": 3,
+      "for": "Desktop keyboard controls, pause, resume, and restart",
+      "size": "desktop",
+      "steps": [
+        { "click": "Start" },
+        { "press": "k" },
+        { "press": "j" },
+        { "press": " " },
+        { "press": "p" },
+        { "see": "PAUSED" },
+        { "press": "p" },
+        { "notSee": "PAUSED" },
+        { "press": "r" },
+        { "see": "Pause" }
+      ]
+    }
+  ]
+}

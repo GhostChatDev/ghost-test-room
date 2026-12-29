@@ -1,0 +1,62 @@
+# The boss fight: "Backbeat Alley", D minor, swung, 120, 16 bars, for SndBand (how to write one: kit/sound/snd_song.gd and
+# kit/sound/tools/snd_score.gd). After a change: godot --headless -s kit/sound/tools/make_sounds.gd -- res://game/tune.txt
+# Swing: a beat is a long and a short third (x6 y12). The clap on 2 and 4 is what the player parries to.
+# Heat 0.2: walking bass, ride and clap, a few chords. 0.55: the kit and the horn. 1.0: a second horn and busier drums.
+title Backbeat Alley
+bpm 120
+echo 0.667 0.18
+
+voice walk bass decay=3 sustain=0.55 vol=1.15
+voice keys wire bright=0.35 decay=4 ring=0.2 whole=1
+voice sax brass lp=2800 vib=0.3 vib_hz=5.2 vib_wait=0.18 attack=0.015
+voice bone brass duty=0.3 duty1=0.5 lp=2000 attack=0.02 vol=0.9
+voice vibes bell decay=2.0 ring=0.9
+
+layer walk  w     db=-2
+layer ride  d     db=-1
+layer comp  o1    db=3
+layer kit   n     db=6 from=0.35 full=0.50
+layer sax   p1    db=0  from=0.35 full=0.50
+layer bone  p2    db=-1 from=0.75 full=0.90
+layer busy  h     db=7  from=0.75 full=0.90
+chords o2
+phrase @vibes o4 l4 d f g a >c d f g a >c d
+sting won @sax o4 l12 a >c+ e a4 r12 f+4 d2
+shot finale F
+
+A w @walk v14 | o2 d4 f4 a4 b4 | o3 d4 c4 o2 b4 a4 | o2 g4 a4 b-4 o3 c+4 | o3 d4 o2 a4 f4 a4 |
+A w | o2 b-4 o3 d4 f4 o2 b-4 | o2 a4 o3 c+4 e4 o2 c+4 | o2 d4 e4 f4 g+4 | o2 a4 e4 f4 f+4 |
+A d | [v5 h4 v13 c6 v4 h12 v5 h4 v13 c6 v4 h12]8 |
+A o1 @keys v12 o3 | {fab>d}6 r12 r6 {fab>d}12 r2 | r2 r6 {fab>d}12 r4 | {fb->d}6 r12 r6 {fb->d}12 r2 | r2 r6 {fa>d}12 r4 |
+A o1 | {da-b-}6 r12 r6 {da-b-}12 r2 | r2 r6 {c+g>c+}12 r4 | {fab>d}6 r12 r6 {fab>d}12 r2 | r4 {c+g>c+}6 r12 r6 {c+g>c+}12 r4 |
+A o2 v15 o3 | {dfab}1 | {dfab}1 | {gb->df}1 | {dfa}1 | {<b->dfa-}1 | {<a>c+eg}1 | {dfa}1 | {<a>c+eg}1 |
+A n | [v8 k4 v15 s4 v8 k6 v6 s12 v15 s4]3 v8 k4 v15 s4 v10 t12 t12 t12 v15 s6 m12 |
+A n | [v8 k4 v15 s4 v8 k6 v6 s12 v15 s4]3 v12 k6 s12 v15 s6 s12 v11 m12 m12 m12 v13 t12 t12 t12 |
+A p1 @sax v15 | o4 r6 a12 >d4 f6 e12 d4 | o4 b6 a12 r4 r6 a12 f4 | o4 r6 g12 b-4 >d6 c12 <b-4 | o4 a2 r6 d12 f6 g12 |
+A p1 | o4 a-4 f6 a-12 b-4 >d4 | o5 c+6 <b-12 a4 r2 | o4 r6 a12 >d4 f6 e12 a4 | o5 g6 f12 e6 c+12 <a4 r4 |
+A p2 @bone v13 | o4 r4 f4 a6 g12 f4 | o4 f4 r6 d12 f6 r12 d4 | o4 r4 g4 b-6 a12 g4 | o4 f2 r4 d4 |
+A p2 | o4 f4 d4 f4 a-4 | o4 a6 g12 e4 r6 c+12 e6 g12 | o4 r4 f4 a6 g12 >d4 | o5 e6 d12 c+6 <a12 e4 r6 a12 |
+A h | v15 y6 s12 v9 r6 k12 r6 s12 r6 m12 | [v9 r6 s12 r6 k12 r6 s12 r6 m12]2 | v9 r6 s12 r6 k12 v11 s12 s12 s12 m12 m12 t12 |
+A h | [v9 r6 s12 r6 k12 r6 s12 r6 m12]3 | v11 s12 s12 s12 m12 m12 m12 t12 t12 t12 v14 s12 s12 s12 |
+
+B w @walk v14 | o2 g4 b-4 o3 d4 e4 | o3 c4 o2 b-4 g4 e4 | o2 f4 a4 o3 c4 o2 a4 | o2 b-4 o3 d4 o2 a4 f4 |
+B w | o2 e4 g4 b-4 g4 | o2 a4 o3 c+4 e4 e-4 | o3 d4 o2 a4 b-4 o3 d4 | o2 a4 g4 f4 e4 |
+B d | [v5 h4 v13 c6 v4 h12 v5 h4 v13 c6 v4 h12]8 |
+B o1 @keys v12 o3 | {fb->d}6 r12 r6 {fb->d}12 r2 | r2 r6 {eb->d}12 r4 | {ea>c}6 r12 r6 {ea>c}12 r2 | r2 r6 {dfa}12 r4 |
+B o1 | {dgb-}6 r12 r6 {dgb-}12 r2 | r2 r6 {c+g>c+}12 r4 | {fa>d}6 r12 r4 {da-b-}6 r12 r4 | r4 {c+g>c+}6 r12 r6 {c+g>c+}12 r6 {c+g>c+}12 |
+B o2 v15 o3 | {gb->df}1 | {ceg<b->}1 | {<f>a>ce}1 | {<b->dfa}1 | {egb->d}1 | {<a>c+eg}1 | {dfa}2 {<b->dfa-}2 | {<a>c+eg}1 |
+B n | [v8 k4 v15 s4 v8 k6 v6 s12 v15 s4]3 v8 k4 v15 s4 v10 t12 t12 t12 v15 s6 m12 |
+B n | [v8 k4 v15 s4 v8 k6 v6 s12 v15 s4]2 v8 k4 v15 s4 v8 k6 v10 s12 v15 s6 s12 | v12 s6 s12 v13 m12 m12 m12 v14 t12 t12 t12 v15 s6 s12 |
+B p1 @sax v15 | o5 d4 r6 d12 f6 d12 <b-4 | o5 e4 r6 c12 <b-6 a12 g4 | o4 r6 a12 >c6 e12 a4 g6 e12 | o5 f2 d6 <a12 f4 |
+B p1 | o4 r6 e12 g6 b-12 >d4 e6 d12 | o5 c+4 e6 g12 b-4 a4 | o5 a6 f12 d4 a-6 f12 d4 | o4 c+4 e6 g12 a4 r4 |
+B p2 @bone v13 | o4 b-4 r6 b-12 >d6 <b-12 g4 | o5 c4 r6 <g12 g6 f12 e4 | o4 r4 a4 >e4 c4 | o5 d2 <a6 f12 d4 |
+B p2 | o4 r4 e6 g12 b-4 >c6 <b-12 | o4 a4 >c+6 e12 g4 e4 | o5 f6 d12 <a4 >f6 d12 <b-4 | o4 a4 c+6 e12 e4 r6 g12 |
+B h | v15 y6 s12 v9 r6 k12 r6 s12 r6 m12 | [v9 r6 s12 r6 k12 r6 s12 r6 m12]2 | v9 r6 s12 r6 k12 v11 s12 s12 s12 m12 m12 t12 |
+B h | [v9 r6 s12 r6 k12 r6 s12 r6 m12]3 | v11 s12 s12 s12 m12 m12 m12 t12 t12 t12 v14 s12 s12 s12 |
+
+F b @vibes v15 o4 l1 | {dfa>e} | r1 |
+F o1 @keys v15 o2 l1 | {da>f} | r1 |
+F d l1 | k | r1 |
+F h v15 l1 | y | r1 |
+
+play A B

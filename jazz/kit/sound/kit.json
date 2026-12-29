@@ -1,0 +1,7 @@
+{
+	"version": "1.1.1",
+	"godot": "4.7",
+	"needs": ["test"],
+	"says": "Effects, music and voices made by code; every move of a hero sounds in layers, and music that reacts to the fight.",
+	"long": ["test_layers"]
+}

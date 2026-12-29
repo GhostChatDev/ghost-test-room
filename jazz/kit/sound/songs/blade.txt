@@ -1,0 +1,31 @@
+# Blade stage: five notes of an old eastern mode on D, plucked strings over war drums.
+title Paper Moon Edge
+bpm 150
+echo 0.75 0.36
+voice koto pluck duty=0.2 duty1=0.45 decay=5.5 sustain=0.08 vib=0.12 vib_hz=7 vib_wait=0.1
+
+A p1 @koto v15 o5 l8 | a4 b- a g4 e-4 | d4. e- g a b-4 | >d4< b- a g a b- a | a2. r4 |
+A p2 @pluck v10 o4 l8 | d a >d< a d a >d< a | g >d g d< g >d g d< | [b- >d< f >d<]2 | d a >d< a d a >d< a |
+A w @bass o2 l8 | d d r d r d a4 | g g r g r g >d4< | <b- b- r b- r b- >f4 | d d r d r d a4 |
+A n l8 | r4 h4 r4 h4 | r4 h h r4 h4 | r4 h4 r4 h h | r4 h4 [h16]8 |
+A d l8 | t4. t r t m4 | t4. t r t m4 | t4. t r t m4 | t4. t m m16 m16 t t |
+
+B p1 @koto v15 o5 l8 | a4 b- a g4 e-4 | d4. e- g a b-4 | a g e- d e- g a b- | >d2. r4< |
+B p2 @pluck v10 o4 l8 | d a >d< a d a >d< a | g >d g d< g >d g d< | e- b- >e-< b- e- b- >e-< b- | d a >d< a d a >d< a |
+B w @bass o2 l8 | d d r d r d a4 | g g r g r g >d4< | e- e- r e- r e- b-4 | d d r d r d d d |
+B n l8 | r4 h4 r4 h4 | r4 h h r4 h4 | r4 h4 r4 h h | [h16]16 |
+B d l8 | t4. t r t m4 | t4. t r t m4 | t4. t r t m4 | k k s k [s16]8 |
+
+C p1 @koto v15 o5 l16 | [d e- g a b- a g e-]2 | [g a b- >d e- d< b- a]2 | >e- d <b- a g a b- >d e- d <b- a g a b- >d< | >d8< a8 >d8< a8 g8 e-8 d4 |
+C p2 @stab v13 o4 l8 | {da}4. {da}4. {da}4 | {g>d<}4. {g>d<}4. {g>d<}4 | {e-b-}4. {e-b-}4. {e-b-}4 | {da}4. {da} {da}4 {da}4 |
+C w @bass o2 l8 | [d d >d< d]2 | [g g >g< g]2 | [e- e- >e-< e-]2 | [d d >d< d]2 |
+C n l8 | y4 [h]6 | [h]8 | [h]8 | [h]8 |
+C d l8 | k k s k k k s k | k k s k k k s k | k k s k k k s k | k k s k s s [s16]4 |
+
+D p1 @flute v15 o5 l8 | a2 b-4 a4 | g2 d2 | e-4 g4 a4 b-4 | a2. r4 |
+D p2 @koto v10 o4 l16 | [d a >d< a]4 | [g >d g d<]4 | [e- b- >e-< b-]4 | [<a> e a e]4 |
+D w @bass o2 l4 | d2. a4 | g2. >d4< | e-2. b-4 | <a2 a8 a8 >e4 |
+D n l8 | r1 | r2 r4 h4 | r4 h4 r4 h4 | [h]8 |
+D d l8 | k4 r4 r4 t4 | k4 r4 r t t4 | k4 r4 m4 t4 | k t m t [t16]4 [m16]4 |
+
+play A B C D

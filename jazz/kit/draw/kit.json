@@ -1,0 +1,7 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["sprite", "test"],
+	"says": "Paints pixel heroes and foes from data, moves them from a few key poses and bakes them into sheets, by code alone and without a screen.",
+	"long": ["test_draw_bake"]
+}

@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "godot": { "type": "stdio", "command": "node", "args": ["${workspaceFolder}/tools/godot/server.mjs"] }
+  }
+}
