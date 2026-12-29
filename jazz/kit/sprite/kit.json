@@ -1,0 +1,7 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["test"],
+	"says": "Bakes any 3D body into a small sheet, and paints palettes, tiles, fonts and backgrounds by code.",
+	"long": ["test_scene"]
+}
