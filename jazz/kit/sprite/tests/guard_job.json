@@ -1,0 +1,2 @@
+{"body": "SprPuppet", "looks": "SprPuppet", "look": "guard", "output": "res://kit/sprite/tests/guard", "height_px": 32, "width": 256, "palette": "moss", "inner": 1,
+ "views": {"down": [90, 25], "up": [-90, 25], "right": [10, 25]}, "clips": {"idle": {"loop": 2}, "run": {"loop": 4}}}

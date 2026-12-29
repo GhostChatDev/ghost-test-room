@@ -1,0 +1,2 @@
+{"body": "SprPuppet", "looks": "SprPuppet", "look": "runner", "hold": {"slash": "sword"}, "output": "res://kit/sprite/tests/sworder", "height_px": 64, "width": 512,
+ "clips": {"idle": {"loop": 2}, "slash": {"startup": 1, "active": 2, "recovery": 1}}}

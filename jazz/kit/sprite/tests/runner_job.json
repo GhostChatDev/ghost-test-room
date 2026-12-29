@@ -1,0 +1,2 @@
+{"body": "SprPuppet", "looks": "SprPuppet", "look": "runner", "output": "res://kit/sprite/tests/runner", "height_px": 64, "width": 512,
+ "clips": {"idle": {"loop": 4}, "run": {"loop": 8}, "jab": {"startup": 1, "active": 1, "recovery": 1}, "kick": {"startup": 1, "active": 1, "recovery": 1}, "ko": {"stun": 4}}}
