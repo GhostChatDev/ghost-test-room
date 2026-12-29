@@ -75,6 +75,7 @@
     display: flex; align-items: stretch; justify-content: space-between;
     gap: 10px; width: 100%;
   }
+  #pad[hidden] { display: none; }
   .pad-group { display: flex; gap: 8px; flex: 1; min-width: 0; }
   .pad-group.left { justify-content: flex-start; }
   .pad-group.right { justify-content: flex-end; }
@@ -84,7 +85,7 @@
   }
   @media (max-width: 520px) {
     #app { gap: 6px; padding: 6px; }
-    #pad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    #pad:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .pad-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
     .pad-btn { min-width: 0; min-height: 48px; font-size: 11px; padding: 6px 2px; }
     #topbar button { padding: 8px 10px; min-height: 44px; font-size: 13px; }
@@ -144,7 +145,7 @@
     </section>
   </main>
 
-  <div id="pad" role="group" aria-label="Touch controls">
+  <div id="pad" role="group" aria-label="Touch controls" hidden>
     <div class="pad-group left">
       <button class="pad-btn" type="button" data-act="left" aria-label="Move left">◀</button>
       <button class="pad-btn" type="button" data-act="right" aria-label="Move right">▶</button>
@@ -309,6 +310,7 @@
   const bestLine = document.getElementById('best-line');
   const btnSound = document.getElementById('btn-sound');
   const btnPause = document.getElementById('btn-pause');
+  const padEl = document.getElementById('pad');
 
   const sound = new Sound();
   let save = loadSave();
@@ -391,6 +393,7 @@
     endScreen.hidden = which !== 'end';
     btnPause.hidden = (mode !== 'play' && mode !== 'pause');
     btnPause.textContent = mode === 'pause' ? 'Resume' : 'Pause';
+    padEl.hidden = mode !== 'play';
   }
 
   // Boss chart: same bar scheduling as jazz/game/boss.gd (_fill, _think).
