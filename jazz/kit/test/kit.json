@@ -1,0 +1,6 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": [],
+	"says": "The base of every headless test: check, near, frames, one last line with the result."
+}
