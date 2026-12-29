@@ -1,0 +1,6 @@
+{
+	"version": "1.0.0",
+	"godot": "4.7",
+	"needs": ["feel", "action", "test"],
+	"says": "A lit room by data: painted by code in steps of one ramp, layers with depth, one light that swings and moves its shafts and shadows, hanging things, dust, water."
+}
